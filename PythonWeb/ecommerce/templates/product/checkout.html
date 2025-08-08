@@ -1,0 +1,720 @@
+{% extends "page/base.html" %}
+{% block title %}Thanh toán{% endblock %}
+
+{% block content %}
+<style>
+    /* Modern Checkout Styles */
+    .checkout-page {
+        max-width: 1200px;
+        margin: 30px auto;
+        padding: 0 20px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .checkout-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .checkout-title {
+        font-size: 32px;
+        font-weight: 700;
+        color: #2c3e50;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .checkout-title i {
+        color: var(--primary-color);
+    }
+
+    .checkout-subtitle {
+        color: #6c757d;
+        font-size: 16px;
+    }
+
+    .checkout-progress {
+        display: flex;
+        justify-content: space-between;
+        margin: 40px auto;
+        max-width: 700px;
+        position: relative;
+    }
+
+    .checkout-progress::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        transform: translateY(-50%);
+        height: 3px;
+        width: 100%;
+        background-color: #e9ecef;
+        z-index: 1;
+    }
+
+    .progress-bar {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        transform: translateY(-50%);
+        height: 3px;
+        width: 66.66%; /* 2/3 completed (cart, shipping, payment) */
+        background-color: var(--primary-color);
+        z-index: 2;
+        transition: width 0.5s ease;
+    }
+
+    .progress-step {
+        position: relative;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .step-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: #fff;
+        border: 3px solid #e9ecef;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        margin-bottom: 8px;
+        color: #6c757d;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+    .progress-step.active .step-icon,
+    .progress-step.completed .step-icon {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+
+    .progress-step.completed .step-icon {
+        background-color: var(--primary-color);
+        color: white;
+    }
+
+    .step-label {
+        font-size: 14px;
+        color: #6c757d;
+        font-weight: 500;
+    }
+
+    .progress-step.active .step-label {
+        color: var(--primary-color);
+        font-weight: 600;
+    }
+
+    .checkout-container {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 30px;
+    }
+
+    .checkout-form-container {
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        padding: 30px;
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-section {
+        margin-bottom: 25px;
+    }
+
+    .form-section-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 14px;
+        color: #495057;
+        margin-bottom: 8px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        font-size: 15px;
+        border: 1px solid #ced4da;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(66, 99, 235, 0.1);
+        outline: none;
+    }
+
+    .form-control::placeholder {
+        color: #adb5bd;
+    }
+
+    .checkout-summary {
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        padding: 25px;
+        height: fit-content;
+        position: sticky;
+        top: 30px;
+        animation: fadeIn 0.5s ease-out;
+        animation-delay: 0.2s;
+        opacity: 0;
+        animation-fill-mode: forwards;
+    }
+
+    .summary-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #2c3e50;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px dashed #e9ecef;
+    }
+
+    .order-items {
+        margin-bottom: 20px;
+        max-height: 300px;
+        overflow-y: auto;
+        padding-right: 5px;
+    }
+
+    .order-items::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .order-items::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+
+    .order-items::-webkit-scrollbar-thumb {
+        background: #c1c1c1;
+        border-radius: 10px;
+    }
+
+    .order-item {
+        display: flex;
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #f8f9fa;
+    }
+
+    .order-item:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .item-image {
+        width: 60px;
+        height: 60px;
+        border-radius: 8px;
+        object-fit: cover;
+        margin-right: 15px;
+    }
+
+    .item-details {
+        flex-grow: 1;
+    }
+
+    .item-name {
+        font-size: 15px;
+        font-weight: 500;
+        color: #2c3e50;
+        margin-bottom: 5px;
+    }
+
+    .item-meta {
+        font-size: 13px;
+        color: #6c757d;
+        display: flex;
+        align-items: center;
+    }
+
+    .item-quantity {
+        background-color: #f8f9fa;
+        padding: 2px 8px;
+        border-radius: 4px;
+        margin-right: 10px;
+    }
+
+    .item-price {
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-left: auto;
+        font-size: 15px;
+    }
+
+    .summary-line {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        font-size: 15px;
+        color: #495057;
+    }
+
+    .summary-total {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid #e9ecef;
+        font-size: 18px;
+        font-weight: 700;
+        color: #212529;
+    }
+
+    .summary-total-amount {
+        color: var(--primary-color);
+    }
+
+    .payment-methods {
+        margin-top: 20px;
+    }
+
+    .payment-method {
+        display: flex;
+        align-items: center;
+        padding: 15px;
+        border: 1px solid #ced4da;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .payment-method:hover {
+        border-color: var(--primary-color);
+        background-color: #f8f9fa;
+    }
+
+    .payment-method.active {
+        border-color: var(--primary-color);
+        background-color: rgba(66, 99, 235, 0.05);
+    }
+
+    .payment-radio {
+        margin-right: 15px;
+    }
+
+    .payment-logo {
+        width: 40px;
+        height: 25px;
+        object-fit: contain;
+        margin-right: 10px;
+    }
+
+    .payment-name {
+        font-size: 15px;
+        font-weight: 500;
+        color: #2c3e50;
+    }
+
+    .checkout-btn {
+        display: block;
+        width: 100%;
+        padding: 15px;
+        margin-top: 25px;
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+
+    .checkout-btn:hover {
+        background-color: #3867d6;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(66, 99, 235, 0.2);
+    }
+
+    .back-to-cart {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 15px;
+        color: #6c757d;
+        text-decoration: none;
+        font-size: 14px;
+        transition: color 0.2s ease;
+    }
+
+    .back-to-cart:hover {
+        color: var(--primary-color);
+    }
+
+    /* Responsive Styles */
+    @media (max-width: 992px) {
+        .checkout-container {
+            grid-template-columns: 1fr;
+        }
+
+        .checkout-summary {
+            position: static;
+            margin-top: 30px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .checkout-progress {
+            max-width: 100%;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .checkout-page {
+            padding: 0 15px;
+            margin: 20px auto;
+        }
+
+        .checkout-form-container,
+        .checkout-summary {
+            padding: 20px;
+        }
+
+        .step-label {
+            font-size: 12px;
+        }
+    }
+</style>
+
+<div class="checkout-page">
+    <div class="checkout-header">
+        <h1 class="checkout-title"><i class="bi bi-credit-card"></i> Thanh toán</h1>
+        <p class="checkout-subtitle">Hoàn tất đơn hàng của bạn</p>
+    </div>
+
+    <div class="checkout-progress">
+        <div class="progress-bar"></div>
+
+        <div class="progress-step completed">
+            <div class="step-icon"><i class="bi bi-cart-check"></i></div>
+            <div class="step-label">Giỏ hàng</div>
+        </div>
+
+        <div class="progress-step active">
+            <div class="step-icon">2</div>
+            <div class="step-label">Thông tin</div>
+        </div>
+
+        <div class="progress-step">
+            <div class="step-icon">3</div>
+            <div class="step-label">Xác nhận</div>
+        </div>
+    </div>
+
+    <div class="checkout-container">
+        <div class="checkout-form-container">
+            <form method="post" id="checkout-form">
+                {% csrf_token %}
+
+                <div class="form-section">
+                    <h3 class="form-section-title"><i class="bi bi-person"></i> Thông tin khách hàng</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Họ và tên</label>
+                            <input type="text" class="form-control" name="full_name" placeholder="Nguyễn Văn A" value="{{ user_data.full_name }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Số điện thoại</label>
+                            <input type="text" class="form-control" name="phone" placeholder="0912345678" value="{{ user_data.phone }}" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" name="email" placeholder="example@gmail.com" value="{{ user_data.email }}">
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="form-section-title"><i class="bi bi-geo-alt"></i> Địa chỉ giao hàng</h3>
+                    <div class="form-group">
+                        <label class="form-label">Địa chỉ chi tiết</label>
+                        <input type="text" class="form-control" name="shipping_address" placeholder="Số nhà, đường, phường/xã" value="{{ user_data.address }}" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Tỉnh/Thành phố</label>
+                            <select class="form-select form-control" id="city" name="city" aria-label=".form-select-sm">
+                                <option value="" selected>Chọn tỉnh thành</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Quận/Huyện</label>
+                            <select class="form-select form-control" id="district" name="district" aria-label=".form-select-sm">
+                                <option value="" selected>Chọn quận huyện</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phường/Xã</label>
+                        <select class="form-select form-control" id="ward" name="ward" aria-label=".form-select-sm">
+                            <option value="" selected>Chọn phường xã</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Ghi chú</label>
+                        <textarea class="form-control" name="notes" rows="3" placeholder="Ghi chú về đơn hàng hoặc giao hàng"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="form-section-title"><i class="bi bi-credit-card"></i> Phương thức thanh toán</h3>
+                    <div class="payment-methods">
+                        <div class="payment-method active">
+                            <input type="radio" name="payment_method" value="cod" id="payment-cod" class="payment-radio" checked>
+                            <label for="payment-cod" class="payment-name">Thanh toán khi nhận hàng (COD)</label>
+                        </div>
+
+                        <div class="payment-method">
+                            <input type="radio" name="payment_method" value="vnpay" id="payment-vnpay" class="payment-radio">
+                            <img src="https://cdn.haitrieu.com/wp-content/uploads/2022/10/Icon-VNPAY-QR-1024x800.png" alt="VNPAY" class="payment-logo">
+                            <label for="payment-vnpay" class="payment-name">Thanh toán VNPAY</label>
+                        </div>
+
+                        <div class="payment-method">
+                            <input type="radio" name="payment_method" value="momo" id="payment-momo" class="payment-radio">
+                            <img src="https://cdn.haitrieu.com/wp-content/uploads/2022/10/Logo-MoMo-Square.png" alt="MoMo" class="payment-logo">
+                            <label for="payment-momo" class="payment-name">Ví MoMo</label>
+                        </div>
+
+                        <div class="payment-method">
+                            <input type="radio" name="payment_method" value="bank" id="payment-bank" class="payment-radio">
+                            <i class="bi bi-bank2" style="font-size: 20px; margin-right: 10px;"></i>
+                            <label for="payment-bank" class="payment-name">Chuyển khoản ngân hàng</label>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="checkout-summary">
+            <h2 class="summary-title">Tổng quan đơn hàng</h2>
+
+            <div class="order-items">
+                {% for item in cart_items %}
+                <div class="order-item">
+                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="item-image">
+                    <div class="item-details">
+                        <div class="item-name">{{ item.product.name }}</div>
+                        <div class="item-meta">
+                            <span class="item-quantity">x{{ item.quantity }}</span>
+                        </div>
+                    </div>
+                    <div class="item-price">{{ item.item_total|floatformat:0 }}₫</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="summary-line">
+                <span>Tạm tính:</span>
+                <span>{{ total|floatformat:0 }}₫</span>
+            </div>
+
+            <div class="summary-line">
+                <span>Phí vận chuyển:</span>
+                <span>Miễn phí</span>
+            </div>
+
+            <div class="summary-total">
+                <span>Tổng cộng:</span>
+                <span class="summary-total-amount">{{ total|floatformat:0 }}₫</span>
+            </div>
+
+            <button type="submit" form="checkout-form" class="checkout-btn">
+                <i class="bi bi-lock"></i> Xác nhận đặt hàng
+            </button>
+
+            <a href="{% url 'view_cart' %}" class="back-to-cart">
+                <i class="bi bi-arrow-left"></i> Quay lại giỏ hàng
+            </a>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Payment method selection
+        const paymentMethods = document.querySelectorAll('.payment-method');
+
+        paymentMethods.forEach(method => {
+            method.addEventListener('click', function() {
+                // Remove active class from all methods
+                paymentMethods.forEach(m => m.classList.remove('active'));
+
+                // Add active class to clicked method
+                this.classList.add('active');
+
+                // Check the radio button
+                const radio = this.querySelector('input[type="radio"]');
+                radio.checked = true;
+            });
+        });
+    });
+
+    // Địa giới hành chính Việt Nam
+    var citis = document.getElementById("city");
+    var districts = document.getElementById("district");
+    var wards = document.getElementById("ward");
+    var userAddress = "{{ user_data.address }}";
+    var Parameter = {
+      url: "https://raw.githubusercontent.com/kenzouno1/DiaGioiHanhChinhVN/master/data.json",
+      method: "GET",
+      responseType: "application/json",
+    };
+    var promise = axios(Parameter);
+    promise.then(function (result) {
+      renderCity(result.data);
+
+      // Nếu có địa chỉ, thử phân tích và chọn các giá trị phù hợp
+      if (userAddress && userAddress.trim() !== '') {
+        tryToParseAddress(result.data, userAddress);
+      }
+    });
+
+    function tryToParseAddress(data, address) {
+      // Phân tích địa chỉ từ chuỗi đầy đủ
+      // Giả định định dạng: "Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố"
+      const addressParts = address.split(',').map(part => part.trim());
+
+      if (addressParts.length >= 3) {
+        // Thử tìm tỉnh/thành phố
+        const cityName = addressParts[addressParts.length - 1];
+        const cityMatch = findCityByName(data, cityName);
+
+        if (cityMatch) {
+          // Đặt giá trị cho dropdown tỉnh/thành phố
+          citis.value = cityMatch.Id;
+
+          // Kích hoạt sự kiện onchange để tải quận/huyện
+          const event = new Event('change');
+          citis.dispatchEvent(event);
+
+          // Thử tìm quận/huyện
+          if (addressParts.length >= 4) {
+            const districtName = addressParts[addressParts.length - 2];
+            const districtMatch = findDistrictByName(cityMatch.Districts, districtName);
+
+            if (districtMatch) {
+              // Đặt giá trị cho dropdown quận/huyện
+              setTimeout(() => {
+                districts.value = districtMatch.Id;
+
+                // Kích hoạt sự kiện onchange để tải phường/xã
+                districts.dispatchEvent(new Event('change'));
+
+                // Thử tìm phường/xã
+                if (addressParts.length >= 5) {
+                  const wardName = addressParts[addressParts.length - 3];
+                  const wardMatch = findWardByName(districtMatch.Wards, wardName);
+
+                  if (wardMatch) {
+                    // Đặt giá trị cho dropdown phường/xã
+                    setTimeout(() => {
+                      wards.value = wardMatch.Id;
+                    }, 100);
+                  }
+                }
+              }, 100);
+            }
+          }
+        }
+      }
+    }
+
+    function findCityByName(data, cityName) {
+      return data.find(city =>
+        city.Name.toLowerCase().includes(cityName.toLowerCase()) ||
+        cityName.toLowerCase().includes(city.Name.toLowerCase())
+      );
+    }
+
+    function findDistrictByName(districts, districtName) {
+      return districts.find(district =>
+        district.Name.toLowerCase().includes(districtName.toLowerCase()) ||
+        districtName.toLowerCase().includes(district.Name.toLowerCase())
+      );
+    }
+
+    function findWardByName(wards, wardName) {
+      return wards.find(ward =>
+        ward.Name.toLowerCase().includes(wardName.toLowerCase()) ||
+        wardName.toLowerCase().includes(ward.Name.toLowerCase())
+      );
+    }
+
+    function renderCity(data) {
+      for (const x of data) {
+        citis.options[citis.options.length] = new Option(x.Name, x.Id);
+      }
+      citis.onchange = function () {
+        district.length = 1;
+        ward.length = 1;
+        if(this.value != ""){
+          const result = data.filter(n => n.Id === this.value);
+
+          for (const k of result[0].Districts) {
+            district.options[district.options.length] = new Option(k.Name, k.Id);
+          }
+        }
+      };
+      district.onchange = function () {
+        ward.length = 1;
+        const dataCity = data.filter((n) => n.Id === citis.value);
+        if (this.value != "") {
+          const dataWards = dataCity[0].Districts.filter(n => n.Id === this.value)[0].Wards;
+
+          for (const w of dataWards) {
+            wards.options[wards.options.length] = new Option(w.Name, w.Id);
+          }
+        }
+      };
+    }
+</script>
+{% endblock %}

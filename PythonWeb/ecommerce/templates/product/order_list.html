@@ -1,0 +1,1108 @@
+{% extends "page/base.html" %}
+{% block title %}Đơn hàng của tôi{% endblock %}
+
+{% block content %}
+<style>
+    /* Modern Order Page Styles */
+    .orders-page {
+        max-width: 1200px;
+        margin: 30px auto;
+        padding: 20px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Header Styles with Animation */
+    .orders-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        position: relative;
+        animation: slideInDown 0.6s ease-out;
+    }
+
+    @keyframes slideInDown {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .orders-title {
+        font-size: 32px;
+        font-weight: 700;
+        color: #2c3e50;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        position: relative;
+    }
+
+    .orders-title::after {
+        content: '';
+        position: absolute;
+        bottom: -8px;
+        left: 0;
+        width: 60px;
+        height: 3px;
+        background: var(--primary-color);
+        border-radius: 2px;
+    }
+
+    .orders-title i {
+        color: var(--primary-color);
+    }
+
+    /* Modern Filter Buttons */
+    .orders-filter {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        background: rgba(248, 249, 250, 0.7);
+        padding: 8px 15px;
+        border-radius: 30px;
+        backdrop-filter: blur(5px);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .filter-btn {
+        background-color: transparent;
+        border: none;
+        border-radius: 20px;
+        padding: 8px 16px;
+        font-size: 14px;
+        font-weight: 500;
+        color: #495057;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .filter-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: var(--primary-color);
+        border-radius: 20px;
+        transform: scaleX(0);
+        transform-origin: right;
+        transition: transform 0.3s ease;
+        z-index: -1;
+    }
+
+    .filter-btn:hover::before, .filter-btn.active::before {
+        transform: scaleX(1);
+        transform-origin: left;
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+        color: white;
+    }
+
+    .filter-btn i {
+        margin-right: 5px;
+        font-size: 12px;
+    }
+
+    /* Card Grid with Improved Layout */
+    .order-cards {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 25px;
+        justify-content: flex-start;
+        align-items: stretch;
+    }
+    .order-card {
+        flex: 1 1 380px;
+        min-width: 340px;
+        max-width: 100%;
+        min-height: 520px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .order-card.cancelled::after {
+        content: 'ĐÃ HỦY';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-15deg);
+        font-size: 1.3rem;
+        color: #ef476f;
+        font-weight: 900;
+        opacity: 0.18;
+        pointer-events: none;
+        z-index: 10;
+        letter-spacing: 4px;
+        white-space: nowrap;
+        text-align: center;
+        width: 100%;
+    }
+    @media (max-width: 900px) {
+        .order-card { min-height: 420px; }
+        .order-card.cancelled::after { font-size: 1.1rem; }
+    }
+    @media (max-width: 600px) {
+        .order-card { min-height: 340px; }
+        .order-card.cancelled::after { font-size: 0.9rem; }
+    }
+
+    /* Enhanced Card Design */
+    .order-card {
+        background-color: white;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.03);
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        animation: fadeIn 0.5s ease-out;
+        border: 1px solid rgba(0, 0, 0, 0.03);
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .order-card:hover {
+        transform: translateY(-8px) scale(1.01);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        border-color: rgba(var(--primary-color-rgb), 0.2);
+    }
+
+    /* Card Header with Gradient */
+    .order-card-header {
+        padding: 20px;
+        border-bottom: 1px solid #f0f0f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: linear-gradient(to right, rgba(var(--primary-color-rgb), 0.05), rgba(var(--primary-color-rgb), 0.01));
+    }
+
+    .order-number {
+        font-weight: 700;
+        font-size: 18px;
+        color: #2c3e50;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .order-number i {
+        color: var(--primary-color);
+        font-size: 16px;
+    }
+
+    .order-date {
+        font-size: 14px;
+        color: #6c757d;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 5px;
+    }
+
+    /* Improved Status Badges */
+    .order-status {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        padding: 6px 14px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+    }
+
+    .order-status:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .status-pending {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+
+    .status-processing {
+        background-color: #cce5ff;
+        color: #004085;
+    }
+
+    .status-shipped {
+        background-color: #d4edda;
+        color: #155724;
+    }
+
+    .status-delivered {
+        background-color: #d1e7dd;
+        color: #0f5132;
+    }
+
+    .status-cancelled {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+
+    /* Card Body with Enhanced Spacing */
+    .order-card-body {
+        padding: 25px;
+    }
+
+    .order-info {
+        margin-bottom: 20px;
+        background: rgba(248, 249, 250, 0.5);
+        padding: 15px;
+        border-radius: 12px;
+    }
+
+    .order-info-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        font-size: 14px;
+    }
+
+    .order-info-label {
+        color: #6c757d;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .order-info-label i {
+        color: var(--primary-color);
+        font-size: 14px;
+    }
+
+    .order-info-value {
+        font-weight: 500;
+        color: #212529;
+    }
+
+    .order-total {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--primary-color);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Order Items with Improved Styling */
+    .order-items {
+        margin-top: 20px;
+        border-top: 1px dashed #e9ecef;
+        padding-top: 15px;
+    }
+
+    .order-items-title {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #2c3e50;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .order-items-title i {
+        color: var(--primary-color);
+    }
+
+    .order-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #f8f9fa;
+        transition: all 0.2s ease;
+    }
+
+    /* Hiệu ứng hover cho sản phẩm trong đơn */
+    .order-item:hover {
+        background-color: #f1f3f6;
+        transform: translateX(8px) scale(1.02);
+        box-shadow: 0 2px 8px rgba(67,97,238,0.08);
+        border-radius: 10px;
+    }
+    /* Watermark cho đơn đã hủy */
+    .order-card.cancelled {
+        opacity: 0.6;
+        position: relative;
+    }
+    .order-card.cancelled::after {
+        content: 'ĐÃ HỦY';
+        position: absolute;
+        top: 40px;
+        left: 50%;
+        transform: translateX(-50%) rotate(-15deg);
+        font-size: 2.5rem;
+        color: #ef476f;
+        font-weight: 900;
+        opacity: 0.25;
+        pointer-events: none;
+        z-index: 10;
+        letter-spacing: 6px;
+    }
+    /* Icon cho nút */
+    .order-btn i {
+        font-size: 1.1em;
+        margin-right: 4px;
+    }
+    /* Nút nổi bật hơn */
+    .order-btn {
+        box-shadow: 0 2px 8px rgba(67,97,238,0.08);
+        border: none;
+    }
+    .order-btn:active {
+        transform: scale(0.97);
+    }
+
+    .item-name {
+        font-size: 14px;
+        color: #495057;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .item-image {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        object-fit: cover;
+        background-color: #f8f9fa;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+
+    .item-quantity {
+        background-color: rgba(var(--primary-color-rgb), 0.1);
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        color: var(--primary-color);
+        margin-left: 8px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+    
+    .item-quantity:hover {
+        background-color: rgba(var(--primary-color-rgb), 0.2);
+        transform: scale(1.05);
+    }
+
+    .item-price {
+        font-size: 15px;
+        font-weight: 600;
+        color: #2c3e50;
+        background: linear-gradient(135deg, var(--primary-color), #3867d6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    /* Order Timeline */
+    .order-timeline {
+        margin: 25px 0;
+        position: relative;
+        padding-left: 30px;
+    }
+    
+    .timeline-track {
+        position: absolute;
+        left: 10px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background-color: #e9ecef;
+    }
+    
+    .timeline-step {
+        position: relative;
+        padding-bottom: 20px;
+        opacity: 0.4;
+        transition: all 0.3s ease;
+    }
+    
+    .timeline-step.active {
+        opacity: 1;
+    }
+    
+    .timeline-step:last-child {
+        padding-bottom: 0;
+    }
+    
+    .timeline-dot {
+        position: absolute;
+        left: -30px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background-color: white;
+        border: 2px solid #e9ecef;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+    
+    .timeline-step.active .timeline-dot {
+        border-color: var(--primary-color);
+        background-color: var(--primary-color);
+        box-shadow: 0 0 0 4px rgba(var(--primary-color-rgb), 0.2);
+    }
+    
+    .timeline-dot i {
+        font-size: 10px;
+        color: white;
+        opacity: 0;
+        transition: all 0.3s ease;
+    }
+    
+    .timeline-step.active .timeline-dot i {
+        opacity: 1;
+    }
+    
+    .timeline-content {
+        padding-left: 10px;
+    }
+    
+    .timeline-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 2px;
+    }
+    
+    .timeline-step.active .timeline-title {
+        color: var(--primary-color);
+    }
+    
+    .timeline-date {
+        font-size: 12px;
+        color: #6c757d;
+    }
+
+    .order-card-footer {
+        padding: 20px;
+        border-top: 1px solid #f0f0f0;
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        background: rgba(248, 249, 250, 0.3);
+    }
+
+    .order-btn {
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+    
+    .order-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-cancel {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+
+    .btn-cancel:hover {
+        background-color: #f5c2c7;
+    }
+
+    .btn-edit {
+        background-color: #fff3cd;
+        color: #856404;
+        text-decoration: none;
+    }
+
+    .btn-edit:hover {
+        background-color: #ffe69c;
+    }
+
+    .btn-track {
+        background-color: #d1e7dd;
+        color: #0f5132;
+        text-decoration: none;
+    }
+
+    .btn-track:hover {
+        background-color: #badbcc;
+    }
+    
+    .btn-details {
+        background-color: #e2e3e5;
+        color: #41464b;
+        text-decoration: none;
+    }
+    
+    .btn-details:hover {
+        background-color: #d3d4d5;
+    }
+    
+    /* Order Details Modal */
+    .order-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        overflow-y: auto;
+        padding: 50px 0;
+        backdrop-filter: blur(5px);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .order-modal.show {
+        display: block;
+        opacity: 1;
+    }
+    
+    .modal-content {
+        background-color: white;
+        max-width: 800px;
+        margin: 0 auto;
+        border-radius: 16px;
+        box-shadow: 0 15px 50px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transform: translateY(30px);
+        transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+    
+    .order-modal.show .modal-content {
+        transform: translateY(0);
+    }
+    
+    .modal-header {
+        padding: 25px 30px;
+        background: linear-gradient(135deg, var(--primary-color), #3867d6);
+        color: white;
+        position: relative;
+    }
+    
+    .modal-title {
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+    
+    .modal-subtitle {
+        font-size: 14px;
+        opacity: 0.8;
+    }
+    
+    .modal-close {
+        position: absolute;
+        top: 25px;
+        right: 30px;
+        width: 30px;
+        height: 30px;
+        background-color: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .modal-close:hover {
+        background-color: rgba(255, 255, 255, 0.3);
+        transform: rotate(90deg);
+    }
+    
+    .modal-body {
+        padding: 30px;
+    }
+    
+    .modal-section {
+        margin-bottom: 30px;
+    }
+    
+    .modal-section-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .modal-section-title i {
+        color: var(--primary-color);
+    }
+    
+    .modal-footer {
+        padding: 20px 30px;
+        border-top: 1px solid #f0f0f0;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .no-orders {
+        text-align: center;
+        padding: 60px 20px;
+        background-color: white;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    .no-orders-icon {
+        font-size: 70px;
+        color: #dee2e6;
+        margin-bottom: 25px;
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0% { transform: scale(1); opacity: 0.7; }
+        50% { transform: scale(1.05); opacity: 1; }
+        100% { transform: scale(1); opacity: 0.7; }
+    }
+
+    .no-orders-text {
+        font-size: 20px;
+        color: #6c757d;
+        margin-bottom: 25px;
+    }
+
+    .btn-shop {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: linear-gradient(135deg, var(--primary-color), #3867d6);
+        color: white;
+        padding: 12px 25px;
+        border-radius: 30px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px rgba(var(--primary-color-rgb), 0.3);
+    }
+
+    .btn-shop:hover {
+        background: linear-gradient(135deg, #3867d6, var(--primary-color));
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(var(--primary-color-rgb), 0.4);
+    }
+
+    /* Responsive Styles */
+    @media (max-width: 992px) {
+        .order-cards {
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        }
+    }
+
+    @media (max-width: 768px) {
+        .orders-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .orders-filter {
+            width: 100%;
+            overflow-x: auto;
+            padding-bottom: 5px;
+            justify-content: flex-start;
+        }
+
+        .order-cards {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .orders-page {
+            padding: 15px;
+            margin: 15px auto;
+        }
+
+        .order-card-footer {
+            flex-direction: column;
+        }
+
+        .order-btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="orders-page">
+    <div class="orders-header">
+        <h1 class="orders-title"><i class="bi bi-box-seam"></i> Đơn hàng của tôi</h1>
+        
+        <div class="orders-filter">
+            <button class="filter-btn active" data-filter="all"><i class="bi bi-grid"></i> Tất cả</button>
+            <button class="filter-btn" data-filter="pending"><i class="bi bi-hourglass-split"></i> Chờ xử lý</button>
+            <button class="filter-btn" data-filter="processing"><i class="bi bi-gear"></i> Đang xử lý</button>
+            <button class="filter-btn" data-filter="shipped"><i class="bi bi-truck"></i> Đang giao</button>
+            <button class="filter-btn" data-filter="delivered"><i class="bi bi-check-circle"></i> Đã giao</button>
+            <button class="filter-btn" data-filter="cancelled"><i class="bi bi-x-circle"></i> Đã hủy</button>
+        </div>
+    </div>
+
+    {% if orders %}
+    <div class="order-cards">
+        {% for order in orders %}
+        <div class="order-card{% if order.status == 'cancelled' %} cancelled{% endif %}" data-status="{{ order.status }}" data-order-id="{{ order.id }}">
+            <div class="order-card-header">
+                <div>
+                    <div class="order-number"><i class="bi bi-receipt"></i> #{{ order.order_number }}</div>
+                    <div class="order-date"><i class="bi bi-calendar3"></i> {{ order.created_at|date:"d/m/Y H:i" }}</div>
+                </div>
+                <div class="order-status status-{{ order.status }}">
+                    {% if order.status == 'pending' %}
+                        <i class="bi bi-hourglass-split"></i> Chờ xử lý
+                    {% elif order.status == 'processing' %}
+                        <i class="bi bi-gear"></i> Đang xử lý
+                    {% elif order.status == 'shipped' %}
+                        <i class="bi bi-truck"></i> Đang giao
+                    {% elif order.status == 'delivered' %}
+                        <i class="bi bi-check-circle"></i> Đã giao
+                    {% elif order.status == 'cancelled' %}
+                        <i class="bi bi-x-circle"></i> Đã hủy
+                    {% else %}
+                        {{ order.status|title }}
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="order-card-body">
+                <div class="order-info">
+                    <div class="order-info-row">
+                        <span class="order-info-label"><i class="bi bi-geo-alt"></i> Địa chỉ giao hàng:</span>
+                        <span class="order-info-value">{{ order.shipping_address|truncatechars:30 }}</span>
+                    </div>
+                    <div class="order-info-row">
+                        <span class="order-info-label"><i class="bi bi-telephone"></i> Số điện thoại:</span>
+                        <span class="order-info-value">{{ order.phone }}</span>
+                    </div>
+                    <div class="order-info-row">
+                        <span class="order-info-label"><i class="bi bi-cash-stack"></i> Tổng tiền:</span>
+                        <span class="order-info-value order-total">{{ order.total|floatformat:0 }}₫</span>
+                    </div>
+                </div>
+                
+                <!-- Timeline trạng thái đơn hàng -->
+                <div class="order-timeline">
+                    <div class="timeline-track"></div>
+                    
+                    <div class="timeline-step {% if order.status != 'cancelled' %}active{% endif %}">
+                        <div class="timeline-dot"><i class="bi bi-check-lg"></i></div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Đặt hàng thành công</div>
+                            <div class="timeline-date">{{ order.created_at|date:"d/m/Y H:i" }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-step {% if order.status == 'processing' or order.status == 'shipped' or order.status == 'delivered' %}active{% endif %}">
+                        <div class="timeline-dot"><i class="bi bi-check-lg"></i></div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Đang xử lý</div>
+                            <div class="timeline-date">{% if order.status == 'processing' or order.status == 'shipped' or order.status == 'delivered' %}{{ order.updated_at|date:"d/m/Y H:i" }}{% else %}Đang chờ{% endif %}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-step {% if order.status == 'shipped' or order.status == 'delivered' %}active{% endif %}">
+                        <div class="timeline-dot"><i class="bi bi-check-lg"></i></div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Đang giao hàng</div>
+                            <div class="timeline-date">{% if order.status == 'shipped' or order.status == 'delivered' %}{{ order.updated_at|date:"d/m/Y H:i" }}{% else %}Đang chờ{% endif %}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-step {% if order.status == 'delivered' %}active{% endif %}">
+                        <div class="timeline-dot"><i class="bi bi-check-lg"></i></div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Giao hàng thành công</div>
+                            <div class="timeline-date">{% if order.status == 'delivered' %}{{ order.updated_at|date:"d/m/Y H:i" }}{% else %}Đang chờ{% endif %}</div>
+                        </div>
+                    </div>
+                    
+                    {% if order.status == 'cancelled' %}
+                    <div class="timeline-step active">
+                        <div class="timeline-dot"><i class="bi bi-x-lg"></i></div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Đơn hàng đã hủy</div>
+                            <div class="timeline-date">{{ order.updated_at|date:"d/m/Y H:i" }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="order-items">
+                    <div class="order-items-title">
+                        <i class="bi bi-bag"></i> Sản phẩm ({{ order.items.count }})
+                    </div>
+                    {% for item in order.items.all %}
+                    <div class="order-item">
+                        <div class="item-name">
+                            {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="item-image">
+                            {% else %}
+                            <div class="item-image"><i class="bi bi-image" style="font-size: 20px; opacity: 0.3; display: flex; align-items: center; justify-content: center; height: 100%;"></i></div>
+                            {% endif %}
+                            {{ item.product.name }} <span class="item-quantity">x{{ item.quantity }}</span>
+                        </div>
+                        <div class="item-price">{{ item.price|floatformat:0 }}₫</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="order-card-footer">
+                <a href="{% url 'order_detail' order.id %}" class="order-btn btn-details"><i class="bi bi-eye"></i> Xem chi tiết</a>
+                
+                {% if order.status != 'cancelled' %}
+                <form method="post" action="{% url 'cancel_order' order.id %}" onsubmit="return confirm('Bạn có chắc chắn muốn huỷ đơn hàng này?');">
+                    {% csrf_token %}
+                    <button type="submit" class="order-btn btn-cancel"><i class="bi bi-x-circle"></i> Hủy đơn</button>
+                </form>
+                <a href="{% url 'edit_order' order.id %}" class="order-btn btn-edit"><i class="bi bi-pencil-square"></i> Chỉnh sửa</a>
+                {% endif %}
+                {% if order.status == 'processing' or order.status == 'shipped' %}
+                <a href="#" class="order-btn btn-track"><i class="bi bi-geo-alt"></i> Theo dõi</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Order Details Modal -->
+    <div id="orderDetailsModal" class="order-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Chi tiết đơn hàng #<span id="modalOrderNumber"></span></div>
+                <div class="modal-subtitle">Đặt ngày <span id="modalOrderDate"></span></div>
+                <div class="modal-close"><i class="bi bi-x"></i></div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-section">
+                    <h3 class="modal-section-title"><i class="bi bi-info-circle"></i> Thông tin đơn hàng</h3>
+                    <div class="order-info">
+                        <div class="order-info-row">
+                            <span class="order-info-label"><i class="bi bi-person"></i> Khách hàng:</span>
+                            <span class="order-info-value" id="modalCustomerName"></span>
+                        </div>
+                        <div class="order-info-row">
+                            <span class="order-info-label"><i class="bi bi-geo-alt"></i> Địa chỉ giao hàng:</span>
+                            <span class="order-info-value" id="modalShippingAddress"></span>
+                        </div>
+                        <div class="order-info-row">
+                            <span class="order-info-label"><i class="bi bi-telephone"></i> Số điện thoại:</span>
+                            <span class="order-info-value" id="modalPhone"></span>
+                        </div>
+                        <div class="order-info-row">
+                            <span class="order-info-label"><i class="bi bi-credit-card"></i> Phương thức thanh toán:</span>
+                            <span class="order-info-value">Thanh toán khi nhận hàng (COD)</span>
+                        </div>
+                        <div class="order-info-row">
+                            <span class="order-info-label"><i class="bi bi-tag"></i> Trạng thái:</span>
+                            <span class="order-info-value" id="modalStatus"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-section">
+                    <h3 class="modal-section-title"><i class="bi bi-bag"></i> Sản phẩm</h3>
+                    <div id="modalOrderItems"></div>
+                </div>
+                
+                <div class="modal-section">
+                    <h3 class="modal-section-title"><i class="bi bi-cash-stack"></i> Tổng cộng</h3>
+                    <div class="order-info">
+                        <div class="order-info-row">
+                            <span class="order-info-label">Tổng tiền sản phẩm:</span>
+                            <span class="order-info-value" id="modalSubtotal"></span>
+                        </div>
+                        <div class="order-info-row">
+                            <span class="order-info-label">Phí vận chuyển:</span>
+                            <span class="order-info-value">0₫</span>
+                        </div>
+                        <div class="order-info-row">
+                            <span class="order-info-label">Tổng thanh toán:</span>
+                            <span class="order-info-value order-total" id="modalTotal"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="order-btn btn-details modal-close-btn"><i class="bi bi-x"></i> Đóng</button>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="no-orders">
+        <div class="no-orders-icon"><i class="bi bi-inbox"></i></div>
+        <div class="no-orders-text">Bạn chưa có đơn hàng nào.</div>
+        <a href="{% url 'product_list' %}" class="btn-shop"><i class="bi bi-cart"></i> Mua sắm ngay</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Filter functionality
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const orderCards = document.querySelectorAll('.order-card');
+        
+        filterButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Remove active class from all buttons
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                
+                // Add active class to clicked button
+                this.classList.add('active');
+                
+                const filter = this.getAttribute('data-filter');
+                
+                // Show/hide cards based on filter
+                orderCards.forEach(card => {
+                    if (filter === 'all') {
+                        card.style.display = 'block';
+                    } else {
+                        const cardStatus = card.getAttribute('data-status');
+                        if (cardStatus === filter) {
+                            card.style.display = 'block';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    }
+                });
+            });
+        });
+        
+        // Apply staggered animation to cards
+        orderCards.forEach((card, index) => {
+            card.style.animationDelay = `${index * 0.1}s`;
+        });
+        
+        // Order Details Modal Functionality
+        const modal = document.getElementById('orderDetailsModal');
+        const viewDetailsBtns = document.querySelectorAll('.view-details-btn');
+        const closeModalBtn = document.querySelector('.modal-close');
+        const closeModalFooterBtn = document.querySelector('.modal-close-btn');
+        
+        // Fetch order details and populate modal
+        function populateOrderModal(orderId) {
+            // Find the order card with matching ID
+            const orderCard = document.querySelector(`.order-card[data-order-id="${orderId}"]`);
+            
+            if (orderCard) {
+                // Get order details from the card
+                const orderNumber = orderCard.querySelector('.order-number').textContent.replace('#', '').trim();
+                const orderDate = orderCard.querySelector('.order-date').textContent.replace('Ngày đặt hàng:', '').trim();
+                const shippingAddress = orderCard.querySelector('.order-info-row:nth-child(1) .order-info-value').textContent.trim();
+                const phone = orderCard.querySelector('.order-info-row:nth-child(2) .order-info-value').textContent.trim();
+                const total = orderCard.querySelector('.order-total').textContent.trim();
+                
+                // Get status
+                let status = '';
+                const statusElement = orderCard.querySelector('.order-status');
+                if (statusElement) {
+                    status = statusElement.textContent.trim();
+                }
+                
+                // Get customer name from user info or use placeholder
+                const customerName = '{{ request.user.get_full_name }}' || '{{ request.user.username }}';
+                
+                // Populate modal with order details
+                document.getElementById('modalOrderNumber').textContent = orderNumber;
+                document.getElementById('modalOrderDate').textContent = orderDate;
+                document.getElementById('modalCustomerName').textContent = customerName;
+                document.getElementById('modalShippingAddress').textContent = shippingAddress;
+                document.getElementById('modalPhone').textContent = phone;
+                document.getElementById('modalStatus').textContent = status;
+                document.getElementById('modalTotal').textContent = total;
+                document.getElementById('modalSubtotal').textContent = total; // Same as total since we don't have shipping fee
+                
+                // Clone order items
+                const orderItems = orderCard.querySelectorAll('.order-item');
+                const modalOrderItems = document.getElementById('modalOrderItems');
+                modalOrderItems.innerHTML = '';
+                
+                orderItems.forEach(item => {
+                    const clonedItem = item.cloneNode(true);
+                    modalOrderItems.appendChild(clonedItem);
+                });
+                
+                // Add status class to modal status
+                const statusClass = orderCard.querySelector('.order-status').classList[1];
+                document.getElementById('modalStatus').className = 'order-info-value ' + statusClass;
+            }
+        }
+        
+        // Open modal when view details button is clicked
+        viewDetailsBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const orderId = this.getAttribute('data-order-id');
+                populateOrderModal(orderId);
+                modal.classList.add('show');
+                document.body.style.overflow = 'hidden'; // Prevent scrolling when modal is open
+            });
+        });
+        
+        // Close modal when close button is clicked
+        if (closeModalBtn) {
+            closeModalBtn.addEventListener('click', function() {
+                modal.classList.remove('show');
+                document.body.style.overflow = ''; // Restore scrolling
+            });
+        }
+        
+        // Close modal when footer close button is clicked
+        if (closeModalFooterBtn) {
+            closeModalFooterBtn.addEventListener('click', function() {
+                modal.classList.remove('show');
+                document.body.style.overflow = ''; // Restore scrolling
+            });
+        }
+        
+        // Close modal when clicking outside the content
+        modal.addEventListener('click', function(event) {
+            if (event.target === modal) {
+                modal.classList.remove('show');
+                document.body.style.overflow = ''; // Restore scrolling
+            }
+        });
+        
+        // Add hover effect to timeline steps
+        const timelineSteps = document.querySelectorAll('.timeline-step');
+        timelineSteps.forEach(step => {
+            step.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateX(5px)';
+            });
+            
+            step.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateX(0)';
+            });
+        });
+    });
+</script>
+{% endblock %}

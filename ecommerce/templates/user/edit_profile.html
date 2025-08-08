@@ -1,0 +1,153 @@
+{% extends "page/base.html" %}
+{% load custom_filters %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body text-center">
+                    <div class="profile-avatar mb-3">
+                        <div class="avatar-circle">
+                            {{ user.username|slice:":1"|upper }}
+                        </div>
+                    </div>
+                    <h5 class="card-title">{{ user.get_full_name|default:user.username }}</h5>
+                    <p class="text-muted small">Thành viên từ {{ user.date_joined|date:"d/m/Y" }}</p>
+                </div>
+            </div>
+
+            <div class="list-group shadow-sm">
+                <a href="{% url 'profile' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-person"></i> Tổng quan
+                </a>
+                <a href="{% url 'my_orders' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-box-seam"></i> Đơn hàng của tôi
+                </a>
+                <a href="{% url 'user_reviews' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-star"></i> Đánh giá của tôi
+                </a>
+                <a href="{% url 'view_cart' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-cart3"></i> Giỏ hàng
+                </a>
+                <form action="{% url 'logout' %}" method="post" style="display: block; margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" class="list-group-item list-group-item-action text-danger" style="width: 100%; text-align: left; border: none; background: none; padding: 8px 16px;">
+                        <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0"><i class="bi bi-pencil-square"></i> Chỉnh sửa thông tin cá nhân</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'edit_profile' %}">
+                        {% csrf_token %}
+                        
+                        {% if messages %}
+                        <div class="alert alert-success">
+                            {% for message in messages %}
+                                {{ message }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-primary mb-3">Thông tin tài khoản</h6>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ user_form.first_name.id_for_label }}" class="form-label">{{ user_form.first_name.label }}</label>
+                                <input type="text" name="first_name" value="{{ user_form.first_name.value|default:'' }}" class="form-control" id="{{ user_form.first_name.id_for_label }}">
+                                {% if user_form.first_name.errors %}
+                                <div class="text-danger small mt-1">{{ user_form.first_name.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ user_form.last_name.id_for_label }}" class="form-label">{{ user_form.last_name.label }}</label>
+                                <input type="text" name="last_name" value="{{ user_form.last_name.value|default:'' }}" class="form-control" id="{{ user_form.last_name.id_for_label }}">
+                                {% if user_form.last_name.errors %}
+                                <div class="text-danger small mt-1">{{ user_form.last_name.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label for="{{ user_form.email.id_for_label }}" class="form-label">{{ user_form.email.label }}</label>
+                                <input type="email" name="email" value="{{ user_form.email.value|default:'' }}" class="form-control" id="{{ user_form.email.id_for_label }}">
+                                {% if user_form.email.errors %}
+                                <div class="text-danger small mt-1">{{ user_form.email.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-primary mb-3">Thông tin liên hệ</h6>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label for="{{ customer_form.full_name.id_for_label }}" class="form-label">{{ customer_form.full_name.label }}</label>
+                                <input type="text" name="full_name" value="{{ customer_form.full_name.value|default:'' }}" class="form-control" id="{{ customer_form.full_name.id_for_label }}">
+                                {% if customer_form.full_name.errors %}
+                                <div class="text-danger small mt-1">{{ customer_form.full_name.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ customer_form.phone_number.id_for_label }}" class="form-label">{{ customer_form.phone_number.label }}</label>
+                                <input type="text" name="phone_number" value="{{ customer_form.phone_number.value|default:'' }}" class="form-control" id="{{ customer_form.phone_number.id_for_label }}">
+                                {% if customer_form.phone_number.errors %}
+                                <div class="text-danger small mt-1">{{ customer_form.phone_number.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ customer_form.address.id_for_label }}" class="form-label">{{ customer_form.address.label }}</label>
+                                <textarea name="address" class="form-control" id="{{ customer_form.address.id_for_label }}" rows="3">{{ customer_form.address.value|default:'' }}</textarea>
+                                {% if customer_form.address.errors %}
+                                <div class="text-danger small mt-1">{{ customer_form.address.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'profile' %}" class="btn btn-outline-secondary me-md-2">Hủy</a>
+                            <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar-circle {
+        width: 100px;
+        height: 100px;
+        background-color: var(--primary-color);
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        font-size: 40px;
+        font-weight: bold;
+        margin: 0 auto;
+    }
+    
+    .list-group-item i {
+        margin-right: 10px;
+    }
+    
+    .card-header {
+        border-bottom: 1px solid rgba(0,0,0,.125);
+    }
+    
+    .card-header h5 i {
+        margin-right: 10px;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends "page/base.html" %}
+
+{% block content %}
+<style>
+  /* Card sản phẩm */
+  .card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+  }
+
+  /* Hình ảnh sản phẩm */
+  .card-img-top {
+    height: 200px;
+    object-fit: cover;
+    width: 100%;
+    transition: transform 0.3s ease;
+  }
+
+  /* Phần nội dung trong card */
+  .card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    background-color: #fff;
+  }
+
+  /* Tên sản phẩm */
+  .card-title {
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 12px;
+    min-height: 44px;
+    overflow: hidden;
+  }
+
+  /* Giá */
+  .product-price {
+    font-size: 15px;
+    font-weight: bold;
+    color: #dc3545;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  /* Khu vực chứa nút */
+  .product-buttons {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .product-buttons a {
+    width: 80%;
+    text-align: center;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: background-color 0.3s ease;
+  }
+
+  /* Nút thêm vào giỏ */
+  .btn-cart {
+    background-color: #0a58ca;
+    color: #fff;
+  }
+
+  .btn-cart:hover {
+    background-color: #157347;
+  }
+
+  /* Nút xem chi tiết */
+  .btn-detail {
+    background-color: #4f5c56;
+    color: #fff;
+  }
+
+  .btn-detail:hover {
+    background-color: #343a40;
+  }
+
+  .btn-cart i,
+  .btn-detail i {
+    margin-right: 6px;
+  }
+</style>
+<div class="container mt-4">
+  <h4>Kết quả tìm kiếm cho: "{{ query }}"</h4>
+  {% if products %}
+    <div class="row row-cols-1 row-cols-md-4 g-4 mt-3">
+      {% for product in products %}
+      <div class="col">
+        <div class="card h-100">
+          <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+          <div class="card-body">
+            <h5 class="card-title">{{ product.name }}</h5>
+            <p class="product-price">{{ product.formatted_price }}</p>
+            <div class="product-buttons">
+              {% if user.is_authenticated %}
+                <a href="{% url 'add_to_cart' product.id %}" class="btn-cart">
+                  <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+                </a>
+              {% else %}
+                <a href="{% url 'login' %}?next={% url 'add_to_cart' product.id %}" class="btn-cart">
+                  <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+                </a>
+              {% endif %}
+              <a href="{% url 'product_detail' product.id %}" class="btn-detail">
+                <i class="bi bi-eye"></i> Xem chi tiết
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>      
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-muted mt-4">Không tìm thấy sản phẩm nào phù hợp.</p>
+  {% endif %}
+</div>
+{% endblock %}

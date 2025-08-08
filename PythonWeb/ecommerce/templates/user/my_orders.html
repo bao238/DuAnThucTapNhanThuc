@@ -1,0 +1,479 @@
+{% extends "page/base.html" %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body text-center">
+                    <div class="profile-avatar mb-3">
+                        <div class="avatar-circle">
+                            {{ user.username|slice:":1"|upper }}
+                        </div>
+                    </div>
+                    <h5 class="card-title">{{ user.get_full_name|default:user.username }}</h5>
+                    <p class="text-muted small">Thành viên từ {{ user.date_joined|date:"d/m/Y" }}</p>
+                </div>
+            </div>
+
+            <div class="list-group shadow-sm">
+                <a href="{% url 'profile' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-person"></i> Tổng quan
+                </a>
+                <a href="{% url 'my_orders' %}" class="list-group-item list-group-item-action active">
+                    <i class="bi bi-box-seam"></i> Đơn hàng của tôi
+                </a>
+                <a href="{% url 'user_reviews' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-star"></i> Đánh giá của tôi
+                </a>
+                <a href="{% url 'view_cart' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-cart3"></i> Giỏ hàng
+                </a>
+                <form action="{% url 'logout' %}" method="post" style="display: block; margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" class="list-group-item list-group-item-action text-danger" style="width: 100%; text-align: left; border: none; background: none; padding: 8px 16px;">
+                        <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0"><i class="bi bi-box-seam"></i> Đơn hàng của tôi</h5>
+                </div>
+                <div class="card-body">
+                    {% if orders %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Mã đơn hàng</th>
+                                    <th>Ngày đặt</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Trạng thái</th>
+                                    <th>Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                <tr>
+                                    <td><span class="order-number">{{ order.order_number }}</span></td>
+                                    <td>{{ order.created_at|date:"d/m/Y" }}</td>
+                                    <td><strong>{{ order.total|floatformat:0 }}</strong> VND</td>
+                                    <td>
+                                        {% if order.status == 'pending' %}
+                                        <span class="badge bg-warning text-dark">Chờ xử lý</span>
+                                        {% elif order.status == 'processing' %}
+                                        <span class="badge bg-info">Đang xử lý</span>
+                                        {% elif order.status == 'shipped' %}
+                                        <span class="badge bg-primary">Đang giao</span>
+                                        {% elif order.status == 'delivered' %}
+                                        <span class="badge bg-success">Đã giao</span>
+                                        {% elif order.status == 'cancelled' %}
+                                        <span class="badge bg-danger">Đã hủy</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            {% if order.status == 'pending' %}
+                                            <button type="button" class="action-btn cancel-btn" onclick="openModal('cancelOrderModal{{ order.id }}')">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
+                                            {% endif %}
+                                            <a href="{% url 'order_detail' order.id %}" class="action-btn view-btn">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                        </div>
+                                        
+                                        <!-- Cancel Order Modal - Static implementation -->
+                                        <div class="static-modal" id="cancelOrderModal{{ order.id }}" style="display: none;">
+                                            <div class="static-modal-backdrop"></div>
+                                            <div class="static-modal-container">
+                                                <div class="static-modal-content">
+                                                    <div class="static-modal-header">
+                                                        <h5 class="static-modal-title">Xác nhận hủy đơn hàng</h5>
+                                                        <button type="button" class="static-modal-close" onclick="closeModal('cancelOrderModal{{ order.id }}')">&times;</button>
+                                                    </div>
+                                                    <div class="static-modal-body">
+                                                        <p>Bạn có chắc chắn muốn hủy đơn hàng <strong>{{ order.order_number }}</strong>?</p>
+                                                        <p class="text-danger">Lưu ý: Hành động này không thể hoàn tác.</p>
+                                                    </div>
+                                                    <div class="static-modal-footer">
+                                                        <button type="button" class="btn btn-secondary" onclick="closeModal('cancelOrderModal{{ order.id }}')">Đóng</button>
+                                                        <form method="post" action="{% url 'cancel_order' order.id %}">
+                                                            {% csrf_token %}
+                                                            <button type="submit" class="btn btn-danger">Xác nhận hủy</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    {% if is_paginated %}
+                    <nav aria-label="Page navigation" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1" aria-label="First">
+                                    <span aria-hidden="true">&laquo;&laquo;</span>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}" aria-label="Previous">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                            </li>
+                            {% endif %}
+                            
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                <li class="page-item active"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="Next">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}" aria-label="Last">
+                                    <span aria-hidden="true">&raquo;&raquo;</span>
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                    
+                    {% else %}
+                    <div class="alert alert-info">
+                        <p class="mb-0">Bạn chưa có đơn hàng nào.</p>
+                        <a href="{% url 'product_list' %}" class="btn btn-primary mt-3">Mua sắm ngay</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --primary-color: #4361ee;
+        --primary-hover: #3a56d4;
+        --pending-color: #ffc107;
+        --processing-color: #17a2b8;
+        --shipped-color: #4361ee;
+        --delivered-color: #28a745;
+        --cancelled-color: #dc3545;
+    }
+
+    .avatar-circle {
+        width: 100px;
+        height: 100px;
+        background-color: var(--primary-color);
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        font-size: 40px;
+        font-weight: bold;
+        margin: 0 auto;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+    }
+    
+    .avatar-circle:hover {
+        transform: scale(1.05);
+    }
+    
+    .list-group-item i {
+        margin-right: 10px;
+    }
+    
+    .list-group-item.active {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+    
+    .list-group-item:hover:not(.active) {
+        background-color: #f8f9fa;
+    }
+    
+    .card {
+        transition: box-shadow 0.3s ease;
+        border: none;
+    }
+    
+    .card:hover {
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .card-header {
+        border-bottom: 1px solid rgba(0,0,0,.125);
+        background-color: #fff;
+    }
+    
+    .card-header h5 i {
+        margin-right: 10px;
+        color: var(--primary-color);
+    }
+    
+    /* Table styling */
+    .table {
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    
+    .table thead th {
+        background-color: #f8f9fa;
+        border-top: none;
+        border-bottom: 2px solid #e9ecef;
+        font-weight: 600;
+        color: #495057;
+    }
+    
+    .table tbody tr {
+        transition: background-color 0.2s ease;
+    }
+    
+    .table tbody tr:hover {
+        background-color: rgba(67, 97, 238, 0.05);
+    }
+    
+    /* Status badges */
+    .badge {
+        padding: 0.5em 0.8em;
+        font-weight: 500;
+        border-radius: 30px;
+        letter-spacing: 0.5px;
+        font-size: 0.75rem;
+    }
+    
+    .bg-warning {
+        background-color: var(--pending-color) !important;
+    }
+    
+    .bg-info {
+        background-color: var(--processing-color) !important;
+    }
+    
+    .bg-primary {
+        background-color: var(--shipped-color) !important;
+    }
+    
+    .bg-success {
+        background-color: var(--delivered-color) !important;
+    }
+    
+    .bg-danger {
+        background-color: var(--cancelled-color) !important;
+    }
+    
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+    }
+    
+    .action-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 0.2s ease;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+    
+    .action-btn i {
+        font-size: 1rem;
+    }
+    
+    .view-btn {
+        color: var(--primary-color);
+        background-color: rgba(67, 97, 238, 0.1);
+    }
+    
+    .view-btn:hover {
+        background-color: rgba(67, 97, 238, 0.2);
+    }
+    
+    .cancel-btn {
+        color: var(--cancelled-color);
+        background-color: rgba(220, 53, 69, 0.1);
+    }
+    
+    .cancel-btn:hover {
+        background-color: rgba(220, 53, 69, 0.2);
+    }
+    
+    /* Custom Static Modal Styling */
+    .static-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1050;
+    }
+    
+    .static-modal-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1051;
+    }
+    
+    .static-modal-container {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 1052;
+        width: 500px;
+        max-width: 90%;
+    }
+    
+    .static-modal-content {
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+    
+    .static-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        border-bottom: 1px solid #f1f1f1;
+    }
+    
+    .static-modal-title {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 500;
+    }
+    
+    .static-modal-close {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #6c757d;
+    }
+    
+    .static-modal-body {
+        padding: 1rem;
+    }
+    
+    .static-modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        padding: 1rem;
+        border-top: 1px solid #f1f1f1;
+    }
+    
+    .static-modal-footer form {
+        display: inline-block;
+    }
+    
+    /* Other Buttons */
+    .btn-outline-secondary {
+        border-color: #ced4da;
+        color: #6c757d;
+    }
+    
+    .btn-outline-secondary:hover {
+        background-color: #f8f9fa;
+        border-color: #ced4da;
+        color: var(--primary-color);
+    }
+    
+    .btn-danger {
+        background-color: var(--cancelled-color);
+        border-color: var(--cancelled-color);
+    }
+    
+    .btn-danger:hover {
+        background-color: #c82333;
+        border-color: #bd2130;
+    }
+    
+    /* Order number styling */
+    .order-number {
+        font-family: monospace;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+    
+    /* Pagination */
+    .pagination .page-item.active .page-link {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+    
+    .pagination .page-link {
+        color: var(--primary-color);
+    }
+    
+    .pagination .page-link:hover {
+        background-color: #e9ecef;
+    }
+</style>
+
+<script>
+    // Functions for handling the static modal
+    function openModal(modalId) {
+        document.getElementById(modalId).style.display = 'block';
+        document.body.style.overflow = 'hidden'; // Prevent scrolling when modal is open
+    }
+    
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+        document.body.style.overflow = 'auto'; // Re-enable scrolling
+    }
+    
+    // Close modal when clicking on backdrop
+    document.addEventListener('click', function(event) {
+        if (event.target.classList.contains('static-modal-backdrop')) {
+            const modal = event.target.parentElement;
+            closeModal(modal.id);
+        }
+    });
+    
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            const openModals = document.querySelectorAll('.static-modal[style*="display: block"]');
+            openModals.forEach(function(modal) {
+                closeModal(modal.id);
+            });
+        }
+    });
+</script>
+{% endblock %}

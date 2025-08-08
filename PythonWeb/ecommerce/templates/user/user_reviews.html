@@ -1,0 +1,208 @@
+{% extends "page/base.html" %}
+{% load custom_filters %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body text-center">
+                    <div class="profile-avatar mb-3">
+                        <div class="avatar-circle">
+                            {{ user.username|slice:":1"|upper }}
+                        </div>
+                    </div>
+                    <h5 class="card-title">{{ user.get_full_name|default:user.username }}</h5>
+                    <p class="text-muted small">Thành viên từ {{ user.date_joined|date:"d/m/Y" }}</p>
+                </div>
+            </div>
+
+            <div class="list-group shadow-sm">
+                <a href="{% url 'profile' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-person"></i> Tổng quan
+                </a>
+                <a href="{% url 'my_orders' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-box-seam"></i> Đơn hàng của tôi
+                </a>
+                <a href="{% url 'user_reviews' %}" class="list-group-item list-group-item-action active">
+                    <i class="bi bi-star"></i> Đánh giá của tôi
+                </a>
+                <a href="{% url 'view_cart' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-cart3"></i> Giỏ hàng
+                </a>
+                <form action="{% url 'logout' %}" method="post" style="display: block; margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" class="list-group-item list-group-item-action text-danger" style="width: 100%; text-align: left; border: none; background: none; padding: 8px 16px;">
+                        <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0"><i class="bi bi-star"></i> Đánh giá của tôi</h5>
+                </div>
+                <div class="card-body">
+                    {% if user_reviews %}
+                    <div class="row">
+                        {% for review in user_reviews %}
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="flex-shrink-0">
+                                            {% if review.product.image %}
+                                            <img src="{{ review.product.image.url }}" alt="{{ review.product.name }}" class="img-thumbnail" style="width: 60px; height: 60px; object-fit: cover;">
+                                            {% else %}
+                                            <div class="bg-light d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                                <i class="bi bi-image text-muted"></i>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <h6 class="mb-0">
+                                                <a href="{% url 'product_detail' review.product.id %}" class="text-decoration-none text-dark">{{ review.product.name }}</a>
+                                            </h6>
+                                            <div class="text-warning">
+                                                {% for i in "12345"|make_list %}
+                                                    {% if forloop.counter <= review.rating %}
+                                                        <i class="bi bi-star-fill"></i>
+                                                    {% else %}
+                                                        <i class="bi bi-star"></i>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p class="card-text">{{ review.comment }}</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">{{ review.created|date:"d/m/Y" }}</small>
+                                        <div>
+                                            <span class="badge {% if review.active %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                                                {% if review.active %}Đã duyệt{% else %}Đang chờ duyệt{% endif %}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-white border-top-0">
+                                    <div class="d-flex justify-content-between">
+                                        <a href="{% url 'product_detail' review.product.id %}" class="btn btn-sm btn-outline-primary">Xem sản phẩm</a>
+                                        {% if not review.active %}
+                                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteReviewModal{{ review.id }}">
+                                            Xóa
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Delete Review Modal -->
+                        <div class="modal fade" id="deleteReviewModal{{ review.id }}" tabindex="-1" aria-labelledby="deleteReviewModalLabel{{ review.id }}" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="deleteReviewModalLabel{{ review.id }}">Xác nhận xóa</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        Bạn có chắc chắn muốn xóa đánh giá này không?
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                                        <form method="post" action="{% url 'delete_review' review.id %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-danger">Xóa</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    {% if is_paginated %}
+                    <nav aria-label="Page navigation" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1" aria-label="First">
+                                    <span aria-hidden="true">&laquo;&laquo;</span>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}" aria-label="Previous">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                            </li>
+                            {% endif %}
+                            
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                <li class="page-item active"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="Next">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}" aria-label="Last">
+                                    <span aria-hidden="true">&raquo;&raquo;</span>
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                    
+                    {% else %}
+                    <div class="alert alert-info">
+                        <p class="mb-0">Bạn chưa có đánh giá nào.</p>
+                        <p class="mb-0">Hãy mua sắm và đánh giá sản phẩm để chia sẻ trải nghiệm của bạn với cộng đồng.</p>
+                        <a href="{% url 'product_list' %}" class="btn btn-primary mt-3">Mua sắm ngay</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar-circle {
+        width: 100px;
+        height: 100px;
+        background-color: var(--primary-color);
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        font-size: 40px;
+        font-weight: bold;
+        margin: 0 auto;
+    }
+    
+    .list-group-item i {
+        margin-right: 10px;
+    }
+    
+    .card-header {
+        border-bottom: 1px solid rgba(0,0,0,.125);
+    }
+    
+    .card-header h5 i {
+        margin-right: 10px;
+    }
+</style>
+{% endblock %}

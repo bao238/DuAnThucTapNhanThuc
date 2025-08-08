@@ -1,0 +1,135 @@
+{% extends "page/base.html" %}
+{% block title %}Về ShopAnBaoQuan{% endblock %}
+{% block content %}
+<style>
+  .about-container {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 16px;
+  }
+  .about-card {
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 8px 32px rgba(67,97,238,0.08);
+    padding: 40px 32px 32px 32px;
+    margin-bottom: 40px;
+    animation: fadeIn 0.7s;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .about-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #4361ee;
+    margin-bottom: 18px;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .about-title i {
+    font-size: 2.2rem;
+    color: #ffbe0b;
+  }
+  .about-lead {
+    font-size: 1.2rem;
+    color: #333;
+    margin-bottom: 24px;
+    font-weight: 500;
+  }
+  .about-img {
+    width: 100%;
+    max-height: 340px;
+    object-fit: cover;
+    border-radius: 18px;
+    margin-bottom: 28px;
+    box-shadow: 0 4px 18px rgba(67,97,238,0.07);
+  }
+  .about-section-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #4361ee;
+    margin-top: 28px;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+  }
+  .about-list li {
+    font-size: 1.08rem;
+    margin-bottom: 8px;
+    color: #444;
+    padding-left: 8px;
+    position: relative;
+  }
+  .about-list li:before {
+    content: '\2022';
+    color: #4361ee;
+    font-weight: bold;
+    display: inline-block;
+    width: 1em;
+    margin-left: -1em;
+  }
+  .about-contact li {
+    font-size: 1.08rem;
+    margin-bottom: 7px;
+    color: #222;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .about-contact i {
+    color: #4361ee;
+    font-size: 1.1em;
+  }
+  .about-back {
+    margin-top: 30px;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .about-back .btn {
+    font-size: 1.1rem;
+    padding: 10px 28px;
+    border-radius: 10px;
+    font-weight: 600;
+    background: linear-gradient(90deg, #4361ee, #ffbe0b);
+    color: #fff;
+    border: none;
+    box-shadow: 0 2px 8px rgba(67,97,238,0.10);
+    transition: background 0.3s, transform 0.2s;
+  }
+  .about-back .btn:hover {
+    background: linear-gradient(90deg, #ffbe0b, #4361ee);
+    color: #fff;
+    transform: translateY(-2px) scale(1.04);
+  }
+  @media (max-width: 600px) {
+    .about-card { padding: 18px 6px; }
+    .about-title { font-size: 1.5rem; }
+    .about-img { max-height: 180px; }
+  }
+</style>
+<div class="about-container animate__animated animate__fadeIn">
+  <div class="about-card">
+    <h1 class="about-title"><i class="bi bi-shop"></i> Về ShopAnBaoQuan</h1>
+    <p class="about-lead">ShopAnBaoQuan là địa chỉ tin cậy chuyên cung cấp các sản phẩm công nghệ chính hãng, giá tốt, dịch vụ tận tâm tại Đà Nẵng.</p>
+    <img src="https://donga.edu.vn/Portals/0/3%20gia%20lai.jpg" alt="Shop" class="about-img">
+    <div class="about-section-title">Sứ mệnh của chúng tôi</div>
+    <ul class="about-list">
+      <li>Đem đến sản phẩm công nghệ chất lượng, chính hãng, giá cạnh tranh.</li>
+      <li>Phục vụ khách hàng tận tâm, tư vấn nhiệt tình, hỗ trợ sau bán hàng chu đáo.</li>
+      <li>Luôn cập nhật xu hướng mới, đa dạng sản phẩm.</li>
+    </ul>
+    <div class="about-section-title">Thông tin liên hệ</div>
+    <ul class="about-contact list-unstyled mb-3">
+      <li><i class="bi bi-geo-alt"></i> 63 Lê Văn Long, P.Thanh Bình, Q.Hải Châu, Đà Nẵng</li>
+      <li><i class="bi bi-telephone"></i> 012 3456 789</li>
+      <li><i class="bi bi-envelope"></i> shopanbaoquan@gmail.com</li>
+      <li><i class="bi bi-clock"></i> 8:00 - 21:00, T2 - CN</li>
+    </ul>
+    <div class="about-back">
+      <a href="/product/" class="btn"><i class="bi bi-arrow-left"></i> Quay lại mua sắm</a>
+    </div>
+  </div>
+</div>
+{% endblock %} 

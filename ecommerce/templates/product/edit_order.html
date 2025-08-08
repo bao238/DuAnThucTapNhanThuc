@@ -1,0 +1,17 @@
+{% extends "page/base.html" %}
+{% block title %}Chỉnh sửa đơn hàng{% endblock %}
+{% block content %}
+<div style="max-width: 600px; margin: 50px auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+    <h2 style="text-align: center;">✏️ Chỉnh sửa đơn hàng</h2>
+    <form method="post">
+        {% csrf_token %}
+        <label>Địa chỉ giao hàng:</label><br>
+        <input type="text" name="shipping_address" value="{{ order.shipping_address }}" style="width: 100%; padding: 10px; margin-bottom: 15px;" required>
+
+        <label>Số điện thoại:</label><br>
+        <input type="text" name="phone" value="{{ order.phone }}" style="width: 100%; padding: 10px; margin-bottom: 20px;" required>
+
+        <button type="submit" style="background: #28a745; color: white; padding: 10px 20px; border: none; border-radius: 5px;">Cập nhật</button>
+    </form>
+</div>
+{% endblock %}

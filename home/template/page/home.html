@@ -1,0 +1,115 @@
+{% extends 'page/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+  .btn-cart, .btn-detail {
+    display: inline-block;
+    margin-bottom: 8px;
+    padding: 6px 12px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    transition: background-color 0.3s ease;
+    text-decoration: none;
+  }
+
+  .btn-cart {
+    background-color: #0a58ca;
+  }
+
+  .btn-cart:hover {
+    background-color: #157347;
+  }
+
+  .btn-detail {
+    background-color: #4f5c56;
+  }
+
+  .card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card-img-top {
+    height: 200px;
+    object-fit: cover;
+    border-radius: 14px;
+    margin-bottom: 15px;
+    transition: transform 0.3s ease;
+  }
+
+  .card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1rem;
+  }
+
+  .card-title {
+    font-size: 16px;
+    min-height: 45px; /* giữ độ cao tên sản phẩm đồng đều */
+    overflow: hidden;
+  }
+
+  .product-price {
+    color: #dc3545;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+
+  .product-buttons {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .product-buttons a {
+    width: 80%;
+  }
+</style>
+
+  
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold text-primary">Danh sách sản phẩm{% if category %} - {{ category.name }}{% endif %}</h4>
+</div>
+
+<div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4">
+  {% for product in products %}
+    <div class="col">
+      <div class="card h-100 shadow-sm border-0">
+        <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+        <div class="card-body text-center">
+          <h6 class="card-title fw-bold">{{ product.name }}</h6>
+          <p class="product-price">{{ product.price }}₫</p>
+          <div class="product-buttons">
+            {% if user.is_authenticated %}
+                <a href="{% url 'add_to_cart' product.id %}" class="btn-cart">
+                    <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+                </a>
+            {% else %}
+                <a href="{% url 'login' %}?next={% url 'add_to_cart' product.id %}" class="btn-cart">
+                    <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+                </a>
+            {% endif %}
+            <a href="{% url 'product_detail' product.id %}" class="btn-detail">
+                <i class="bi bi-eye"></i> Xem chi tiết
+            </a>
+        </div>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12">
+      <div class="alert alert-warning text-center">Không có sản phẩm nào.</div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

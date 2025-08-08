@@ -1,0 +1,1826 @@
+{% extends "page/base.html" %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+
+<style>
+    /* Modern Product Detail Styles */
+    :root {
+        --primary-color: #4263eb;
+        --primary-color-rgb: 66, 99, 235;
+        --secondary-color: #3b5bdb;
+        --accent-color: #ff6b6b;
+        --accent-color-rgb: 255, 107, 107;
+        --text-color: #343a40;
+        --text-muted: #868e96;
+        --light-bg: #f8f9fa;
+        --border-color: #e9ecef;
+        --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        --success-color: #40c057;
+        --success-color-rgb: 64, 192, 87;
+        --warning-color: #fab005;
+        --warning-color-rgb: 250, 176, 5;
+        --danger-color: #fa5252;
+        --danger-color-rgb: 250, 82, 82;
+    }
+
+    body {
+        background-color: var(--light-bg);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: var(--text-color);
+    }
+
+    /* Main Product Container */
+    .product-container {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+
+    .product-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: var(--card-shadow);
+        overflow: hidden;
+        margin-bottom: 40px;
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Product Gallery */
+    .product-gallery {
+        position: relative;
+        padding: 30px;
+        background: linear-gradient(to bottom, rgba(var(--primary-color-rgb), 0.05), white);
+    }
+
+    .gallery-main {
+        position: relative;
+        margin-bottom: 20px;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Zoom Effect Container */
+    .zoom-container {
+        position: relative;
+        overflow: hidden;
+        cursor: zoom-in;
+    }
+
+    .gallery-main img {
+        width: 100%;
+        height: 400px;
+        object-fit: contain;
+        background: white;
+        transition: var(--transition);
+    }
+
+    /* Zoom Effect */
+    .zoom-container:hover img {
+        transform: scale(1.5);
+        transition: transform 0.5s ease;
+    }
+
+    /* Zoom Lens */
+    .img-magnifier-glass {
+        position: absolute;
+        border: 2px solid var(--primary-color);
+        border-radius: 50%;
+        cursor: none;
+        width: 100px;
+        height: 100px;
+        display: none;
+    }
+
+    /* 360 View Button */
+    .view-360-btn {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background-color: rgba(255, 255, 255, 0.9);
+        color: var(--primary-color);
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        z-index: 10;
+        transition: var(--transition);
+    }
+
+    .view-360-btn:hover {
+        background-color: var(--primary-color);
+        color: white;
+    }
+
+    /* Gallery Navigation */
+    .gallery-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 40px;
+        height: 40px;
+        background-color: rgba(255, 255, 255, 0.8);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 10;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        transition: var(--transition);
+    }
+
+    .gallery-nav:hover {
+        background-color: white;
+        transform: translateY(-50%) scale(1.1);
+    }
+
+    .gallery-nav.prev {
+        left: 10px;
+    }
+
+    .gallery-nav.next {
+        right: 10px;
+    }
+
+    .gallery-thumbs {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .gallery-thumb {
+        width: 80px;
+        height: 80px;
+        border-radius: 8px;
+        overflow: hidden;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: var(--transition);
+        position: relative;
+    }
+
+    .gallery-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .gallery-thumb.active {
+        border-color: var(--primary-color);
+        transform: translateY(-3px);
+        box-shadow: 0 5px 10px rgba(var(--primary-color-rgb), 0.2);
+    }
+
+    .gallery-thumb:hover:not(.active) {
+        transform: translateY(-2px);
+        box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    }
+
+    /* Product Info */
+    .product-info {
+        padding: 30px;
+    }
+
+    .product-title {
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--text-color);
+        margin-bottom: 15px;
+        line-height: 1.2;
+    }
+
+    .product-category {
+        display: inline-block;
+        background-color: rgba(var(--primary-color-rgb), 0.1);
+        color: var(--primary-color);
+        font-size: 14px;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: 20px;
+        margin-bottom: 20px;
+    }
+
+    .product-rating {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .rating-stars {
+        display: flex;
+        gap: 2px;
+        color: #fcc419;
+        font-size: 16px;
+        margin-bottom: 25px;
+    }
+
+    /* Product Price */
+    .product-price {
+        color: #e53935;
+        font-size: 2rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+        letter-spacing: 1px;
+        animation: price-pop 0.5s;
+    }
+    @keyframes price-pop {
+        0% { transform: scale(0.8); opacity: 0.5; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    .badge-sale {
+        background: linear-gradient(90deg, #ff6b6b, #ffa94d);
+        color: #fff;
+        font-weight: bold;
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 1rem;
+        margin-left: 10px;
+    }
+    .status-badge {
+        font-size: 1rem;
+        padding: 4px 12px;
+        border-radius: 12px;
+        background: #ffe066;
+        color: #856404;
+        font-weight: 500;
+    }
+    .btn-buy-now {
+        background: linear-gradient(90deg, #4263eb, #40c057);
+        color: #fff;
+        font-weight: bold;
+        border: none;
+        border-radius: 8px;
+        padding: 12px 32px;
+        font-size: 1.1rem;
+        transition: background 0.3s, transform 0.2s;
+    }
+    .btn-buy-now:hover {
+        background: linear-gradient(90deg, #40c057, #4263eb);
+        transform: translateY(-2px) scale(1.04);
+        box-shadow: 0 4px 16px rgba(66,99,235,0.15);
+    }
+
+    /* Promotion Timer */
+    .promotion-timer {
+        display: flex;
+        align-items: center;
+        margin-top: 15px;
+        background: rgba(var(--warning-color-rgb), 0.1);
+        padding: 10px 15px;
+        border-radius: 8px;
+        width: 100%;
+    }
+
+    .timer-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--warning-color);
+        margin-right: 15px;
+        display: flex;
+        align-items: center;
+    }
+
+    .timer-label i {
+        margin-right: 5px;
+    }
+
+    .countdown {
+        display: flex;
+        gap: 10px;
+    }
+
+    .countdown-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: 50px;
+    }
+
+    .countdown-value {
+        background-color: var(--warning-color);
+        color: white;
+        font-weight: 700;
+        font-size: 18px;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        box-shadow: 0 2px 5px rgba(var(--warning-color-rgb), 0.3);
+    }
+
+    .countdown-label {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 5px;
+    }
+
+    /* Product Meta */
+    .product-meta {
+        margin-bottom: 25px;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+        font-size: 15px;
+    }
+
+    .meta-label {
+        color: var(--text-muted);
+        width: 120px;
+    }
+
+    .meta-value {
+        font-weight: 500;
+        color: var(--text-color);
+    }
+
+    .stock-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .in-stock {
+        background-color: rgba(40, 167, 69, 0.1);
+        color: #28a745;
+    }
+
+    .low-stock {
+        background-color: rgba(255, 193, 7, 0.1);
+        color: #ffc107;
+    }
+
+    .out-of-stock {
+        background-color: rgba(220, 53, 69, 0.1);
+        color: #dc3545;
+    }
+
+    /* Quantity Selector */
+    .quantity-selector {
+        display: flex;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .quantity-label {
+        margin-right: 15px;
+        font-weight: 500;
+    }
+
+    .quantity-controls {
+        display: flex;
+        align-items: center;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .quantity-btn {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: white;
+        border: none;
+        cursor: pointer;
+        transition: var(--transition);
+        font-size: 18px;
+    }
+
+    .quantity-btn:hover {
+        background-color: var(--light-bg);
+    }
+
+    .quantity-input {
+        width: 50px;
+        height: 40px;
+        border: none;
+        border-left: 1px solid var(--border-color);
+        border-right: 1px solid var(--border-color);
+        text-align: center;
+        font-weight: 600;
+    }
+
+    /* Action Buttons */
+    .product-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: var(--transition);
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        box-shadow: 0 4px 10px rgba(var(--primary-color-rgb), 0.3);
+    }
+
+    .btn-primary:hover {
+        background-color: var(--secondary-color);
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(var(--primary-color-rgb), 0.4);
+    }
+
+    .btn-outline {
+        background-color: transparent;
+        color: var(--text-color);
+        border: 1px solid var(--border-color);
+    }
+
+    .btn-outline:hover {
+        background-color: var(--light-bg);
+        transform: translateY(-3px);
+    }
+
+    .btn-accent {
+        background-color: var(--accent-color);
+        color: white;
+        border: none;
+        box-shadow: 0 4px 10px rgba(var(--accent-color-rgb), 0.3);
+    }
+
+    .btn-accent:hover {
+        background-color: #ff5252;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(var(--accent-color-rgb), 0.4);
+    }
+
+    .btn-lg {
+        padding: 14px 28px;
+        font-size: 16px;
+    }
+
+    /* Product Tabs */
+    .product-tabs {
+        margin-top: 40px;
+        background: white;
+        border-radius: 16px;
+        box-shadow: var(--card-shadow);
+        overflow: hidden;
+    }
+
+    .nav-tabs {
+        background-color: #f0f4f8;
+        padding: 20px 20px 0;
+        border-bottom: none;
+        border-top-left-radius: 16px;
+        border-top-right-radius: 16px;
+        box-shadow: 0 -3px 15px rgba(0,0,0,0.05);
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .nav-tabs .nav-item {
+        margin-right: 10px;
+    }
+
+    .nav-tabs .nav-link {
+        border: none;
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+        padding: 15px 25px;
+        font-weight: 700;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #333;
+        position: relative;
+        transition: all 0.3s ease;
+        background-color: rgba(255,255,255,0.9);
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+        border: 2px solid transparent;
+        min-width: 200px;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .nav-tabs .nav-link span {
+        font-size: 18px;
+        font-weight: 700;
+        color: #333;
+        display: inline-block;
+        text-shadow: 0 1px 1px rgba(0,0,0,0.05);
+        letter-spacing: 0.5px;
+    }
+
+    .nav-tabs .nav-link i {
+        font-size: 22px;
+        color: var(--primary-color);
+        margin-right: 10px;
+        text-shadow: 0 1px 1px rgba(0,0,0,0.1);
+    }
+
+    .nav-tabs .nav-link:hover {
+        background-color: #fff;
+        color: var(--primary-color);
+        transform: translateY(-3px);
+        box-shadow: 0 -5px 15px rgba(0,0,0,0.1);
+        border-top: 2px solid rgba(var(--primary-color-rgb), 0.3);
+    }
+
+    .nav-tabs .nav-link:hover span {
+        color: var(--primary-color);
+    }
+
+    .nav-tabs .nav-link.active {
+        background-color: #fff;
+        color: var(--primary-color);
+        font-weight: 700;
+        border-bottom: none;
+        border-top: 3px solid var(--primary-color);
+        box-shadow: 0 -5px 15px rgba(0,0,0,0.12);
+        transform: translateY(-5px);
+    }
+
+    .nav-tabs .nav-link.active span {
+        color: var(--primary-color);
+        text-shadow: 0 1px 1px rgba(0,0,0,0.1);
+        font-size: 19px;
+    }
+
+    .nav-tabs .nav-link.active i {
+        font-size: 23px;
+    }
+
+    .tab-content {
+        background-color: #fff;
+        border-bottom-left-radius: 16px;
+        border-bottom-right-radius: 16px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        padding: 30px;
+        margin-bottom: 40px;
+    }
+
+    .tab-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #f0f0f0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-shadow: 1px 1px 1px rgba(0,0,0,0.05);
+    }
+
+    .tab-title i {
+        color: var(--primary-color);
+        font-size: 1.3em;
+    }
+
+    .tab-content-inner {
+        line-height: 1.8;
+        font-size: 18px;
+        color: #222;
+        letter-spacing: 0.3px;
+    }
+
+    .tab-content-inner p {
+        margin-bottom: 20px;
+        font-size: 18px;
+        font-weight: 500;
+    }
+
+    .tab-content-inner strong,
+    .tab-content-inner b {
+        font-weight: 700;
+        color: #000;
+    }
+
+    .tab-content-inner h3,
+    .tab-content-inner h4 {
+        font-weight: 700;
+        margin: 25px 0 15px;
+        color: #333;
+    }
+
+    .tab-content-inner ul,
+    .tab-content-inner ol {
+        padding-left: 25px;
+        margin-bottom: 20px;
+    }
+
+    .tab-content-inner li {
+        margin-bottom: 10px;
+    }
+
+    .tab-content-inner table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .tab-content-inner table th {
+        background-color: #f8f9fa;
+        padding: 12px 15px;
+        text-align: left;
+        font-weight: 700;
+        color: #333;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .tab-content-inner table td {
+        padding: 12px 15px;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .tab-content-inner table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .tab-content-inner table tr:nth-child(even) {
+        background-color: #f8f9fa;
+    }
+
+    /* Specifications Table */
+    .table-striped {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 0 10px rgba(0,0,0,0.03);
+    }
+
+    .table-striped th,
+    .table-striped td {
+        padding: 15px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .table-striped th {
+        background-color: var(--light-bg);
+        font-weight: 600;
+        color: var(--text-color);
+    }
+
+    .table-striped tr:last-child th,
+    .table-striped tr:last-child td {
+        border-bottom: none;
+    }
+
+    .table-striped tr:nth-child(even) {
+        background-color: rgba(var(--primary-color-rgb), 0.02);
+    }
+
+    .table-striped tr:hover td {
+        background-color: rgba(var(--primary-color-rgb), 0.05);
+    }
+
+    /* Responsive Tabs */
+    @media (max-width: 768px) {
+        .nav-tabs {
+            padding: 10px 10px 0;
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none; /* Firefox */
+        }
+
+        .nav-tabs::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Edge */
+        }
+
+        .nav-tabs .nav-link {
+            padding: 10px 15px;
+            font-size: 14px;
+        }
+
+        .tab-pane {
+            padding: 20px 15px;
+        }
+
+        .tab-title {
+            font-size: 18px;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+    }
+
+    /* Reviews Section - Enhanced Styles */
+    .reviews-summary {
+        display: flex;
+        align-items: flex-start;
+        gap: 30px;
+        margin-bottom: 30px;
+        padding: 25px;
+        border-radius: 12px;
+        background-color: #f8f9fa;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        flex-wrap: wrap;
+        border: 2px solid rgba(var(--primary-color-rgb), 0.2);
+    }
+
+    .reviews-average {
+        text-align: center;
+        padding: 30px;
+        background-color: white;
+        border-radius: 12px;
+        min-width: 200px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        border: 2px solid rgba(var(--primary-color-rgb), 0.2);
+        transform: translateY(-5px);
+    }
+
+    .average-number {
+        font-size: 56px;
+        font-weight: 800;
+        color: var(--primary-color);
+        line-height: 1;
+        margin-bottom: 15px;
+        text-shadow: 2px 2px 3px rgba(0,0,0,0.15);
+    }
+
+    .average-stars {
+        color: #fcc419;
+        font-size: 28px;
+        margin: 15px 0;
+        letter-spacing: 3px;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+
+    .average-count {
+        color: var(--text-muted);
+        font-size: 16px;
+        margin-top: 15px;
+        font-weight: 600;
+        background-color: #f8f9fa;
+        padding: 5px 15px;
+        border-radius: 20px;
+        display: inline-block;
+    }
+
+    .reviews-breakdown {
+        flex: 1;
+        min-width: 320px;
+        padding: 25px;
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        border: 2px solid rgba(var(--primary-color-rgb), 0.1);
+    }
+
+    .breakdown-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+        padding: 8px 0;
+    }
+
+    .breakdown-label {
+        width: 70px;
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--text-color);
+        text-align: right;
+        padding-right: 20px;
+    }
+
+    .breakdown-bar {
+        flex: 1;
+        height: 12px;
+        background-color: #e9ecef;
+        border-radius: 10px;
+        margin: 0 20px;
+        overflow: hidden;
+        position: relative;
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.15);
+    }
+
+    .breakdown-fill {
+        height: 100%;
+        background: linear-gradient(to right, var(--primary-color), #4a7dff);
+        border-radius: 10px;
+        transition: width 0.8s ease;
+        box-shadow: 0 2px 4px rgba(var(--primary-color-rgb), 0.4);
+    }
+
+    .breakdown-count {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-color);
+        width: 40px;
+        text-align: center;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 5px 10px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .review-item {
+        background-color: white;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 25px;
+        transition: all 0.3s ease;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        border: 1px solid #f0f0f0;
+    }
+
+    .review-item:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+
+    .review-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .reviewer-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .reviewer-avatar {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-color), #4a7dff);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 16px;
+        box-shadow: 0 3px 8px rgba(var(--primary-color-rgb), 0.3);
+    }
+
+    .reviewer-name {
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: var(--text-color);
+        font-size: 16px;
+    }
+
+    .review-date {
+        font-size: 13px;
+        color: var(--text-muted);
+    }
+
+    .review-rating {
+        color: #fcc419;
+        font-size: 18px;
+        letter-spacing: 2px;
+        background-color: #fff9e6;
+        padding: 5px 10px;
+        border-radius: 20px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    .review-text {
+        line-height: 1.7;
+        color: var(--text-color);
+        font-size: 15px;
+    }
+
+    /* Review Form */
+    .review-form {
+        background-color: white;
+        border-radius: 12px;
+        padding: 25px;
+        margin-top: 30px;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+    }
+
+    .form-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: var(--text-color);
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: var(--text-color);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 15px;
+        transition: var(--transition);
+    }
+
+    .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(var(--primary-color-rgb), 0.1);
+        outline: none;
+    }
+
+    textarea.form-control {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .rating-stars {
+        display: flex;
+        gap: 5px;
+        font-size: 24px !important;
+        margin-bottom: 15px;
+    }
+
+    .rating-stars i {
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .rating-stars i:hover {
+        transform: scale(1.2);
+    }
+
+    /* --- SIMILAR PRODUCTS --- */
+    .similar-products {
+        margin-top: 40px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 8px 32px rgba(66,99,235,0.08);
+        padding: 40px 30px 30px 30px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .similar-products .section-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 30px;
+        letter-spacing: 1px;
+    }
+    .similar-products-list {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 32px;
+        width: 100%;
+        justify-items: center;
+    }
+    @media (max-width: 1100px) {
+        .similar-products-list {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    @media (max-width: 600px) {
+        .similar-products-list {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+    }
+    .product-card-sm {
+        width: 100%;
+        min-width: 0;
+        max-width: 320px;
+    }
+    .product-card-sm:hover {
+        box-shadow: 0 12px 32px rgba(66,99,235,0.18);
+        transform: translateY(-6px) scale(1.03);
+        z-index: 2;
+    }
+    .product-card-image {
+        width: 100%;
+        height: 170px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f6f8fc;
+        border-radius: 16px 16px 0 0;
+        overflow: hidden;
+        position: relative;
+    }
+    .product-card-image img {
+        max-width: 90%;
+        max-height: 90%;
+        transition: transform 0.3s;
+    }
+    .product-card-sm:hover .product-card-image img {
+        transform: scale(1.08);
+    }
+    .badge-sale {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        background: linear-gradient(90deg, #ff6b6b, #ffa94d);
+        color: #fff;
+        font-weight: bold;
+        padding: 5px 18px;
+        border-radius: 20px;
+        font-size: 1rem;
+        box-shadow: 0 2px 8px rgba(255, 193, 7, 0.15);
+        letter-spacing: 1px;
+        z-index: 3;
+    }
+    .product-card-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #222;
+        margin: 18px 0 8px 0;
+        text-align: center;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        min-height: 48px;
+    }
+    .product-card-price {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 12px;
+        gap: 10px;
+    }
+    .price-original-sm {
+        font-size: 1rem;
+        color: #b0b0b0;
+        text-decoration: line-through;
+        margin-right: 6px;
+    }
+    .price-current-sm {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: #e53935;
+        letter-spacing: 1px;
+    }
+    .product-card-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-bottom: 18px;
+    }
+    .btn-buy-now-sm {
+        background: linear-gradient(90deg, #4263eb, #40c057);
+        color: #fff;
+        font-weight: bold;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 22px;
+        font-size: 1rem;
+        transition: background 0.3s, transform 0.2s;
+        box-shadow: 0 2px 8px rgba(66,99,235,0.10);
+    }
+    .btn-buy-now-sm:hover {
+        background: linear-gradient(90deg, #40c057, #4263eb);
+        transform: translateY(-2px) scale(1.04);
+        box-shadow: 0 4px 16px rgba(66,99,235,0.15);
+    }
+    .btn-detail-sm {
+        background: #fff;
+        color: #4263eb;
+        border: 1.5px solid #4263eb;
+        border-radius: 8px;
+        padding: 8px 18px;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: background 0.2s, color 0.2s;
+    }
+    .btn-detail-sm:hover {
+        background: #4263eb;
+        color: #fff;
+    }
+    @media (max-width: 900px) {
+        .similar-products-list {
+            gap: 18px;
+        }
+        .product-card-sm {
+            width: 48%;
+            min-width: 160px;
+        }
+    }
+    @media (max-width: 600px) {
+        .similar-products {
+            padding: 18px 4px 10px 4px;
+        }
+        .similar-products-list {
+            flex-direction: column;
+            gap: 12px;
+        }
+        .product-card-sm {
+            width: 100%;
+            min-width: 120px;
+        }
+    }
+
+    /* Mô tả chi tiết tab */
+    .product-description {
+        font-size: 18px;
+        line-height: 1.8;
+        color: #222;
+        font-weight: 500;
+    }
+
+    .product-description p {
+        margin-bottom: 20px;
+    }
+
+    .product-sale-price {
+        color: #e53935;
+        font-size: 2.2rem;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+    .product-original-price {
+        color: #888;
+        font-size: 1.3rem;
+        text-decoration: line-through;
+        margin-left: 10px;
+    }
+    .discount-badge {
+        background: linear-gradient(90deg, #ff6b6b, #ffa94d);
+        color: #fff;
+        font-weight: bold;
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 1.1rem;
+        margin-left: 10px;
+        box-shadow: 0 2px 8px rgba(255, 193, 7, 0.15);
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var endTime = "{{ promotion_end }}";
+    if (endTime) {
+        var end = new Date(endTime).getTime();
+        function updateCountdown() {
+            var now = new Date().getTime();
+            var distance = end - now;
+            if (distance < 0) distance = 0;
+            var days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            var hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            var seconds = Math.floor((distance % (1000 * 60)) / 1000);
+            document.getElementById('countdown-days').textContent = String(days).padStart(2, '0');
+            document.getElementById('countdown-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('countdown-minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('countdown-seconds').textContent = String(seconds).padStart(2, '0');
+        }
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+    }
+});
+
+// Khi trang được tải, khởi tạo các chức năng
+document.addEventListener('DOMContentLoaded', function() {
+    // Khởi tạo các chức năng
+    initImageZoom();
+    initGalleryNavigation();
+    initQuantityControls();
+    initRatingStars();
+
+    // Xử lý sự kiện cho các tab (nếu không sử dụng Bootstrap JS)
+    const tabButtons = document.querySelectorAll('[data-bs-toggle="tab"]');
+    tabButtons.forEach(button => {
+        button.addEventListener('click', function(event) {
+            event.preventDefault();
+
+            // Lấy target tab
+            const targetId = this.getAttribute('data-bs-target');
+            const targetTab = document.querySelector(targetId);
+
+            // Bỏ active tất cả các tab và nút
+            document.querySelectorAll('.nav-link').forEach(tab => {
+                tab.classList.remove('active');
+                tab.setAttribute('aria-selected', 'false');
+            });
+
+            document.querySelectorAll('.tab-pane').forEach(pane => {
+                pane.classList.remove('show', 'active');
+            });
+
+            // Active tab được chọn
+            this.classList.add('active');
+            this.setAttribute('aria-selected', 'true');
+
+            if (targetTab) {
+                targetTab.classList.add('show', 'active');
+            }
+        });
+    });
+});
+
+// Hàm xử lý hiệu ứng zoom ảnh
+function initImageZoom() {
+    const container = document.getElementById('zoomContainer');
+    const img = container ? container.querySelector('img') : null;
+
+    if (!container || !img) return;
+
+    container.addEventListener('mousemove', function(e) {
+        const { left, top, width, height } = container.getBoundingClientRect();
+        const x = (e.clientX - left) / width;
+        const y = (e.clientY - top) / height;
+
+        // Tính toán vị trí transform
+        const transformX = Math.max(0, Math.min(100, x * 100));
+        const transformY = Math.max(0, Math.min(100, y * 100));
+
+        // Áp dụng transform
+        img.style.transformOrigin = `${transformX}% ${transformY}%`;
+    });
+}
+
+// Hàm xử lý gallery navigation
+function initGalleryNavigation() {
+    const thumbs = document.querySelectorAll('.gallery-thumb');
+    const mainImage = document.getElementById('mainImage');
+
+    if (!thumbs.length || !mainImage) return;
+
+    // Xử lý sự kiện click cho gallery thumbnails
+    thumbs.forEach((thumb, index) => {
+        thumb.addEventListener('click', function() {
+            // Bỏ active class từ tất cả thumbnails
+            thumbs.forEach(t => t.classList.remove('active'));
+
+            // Thêm active class cho thumbnail được chọn
+            thumb.classList.add('active');
+
+            // Cập nhật hình ảnh chính
+            mainImage.src = thumb.getAttribute('data-src');
+        });
+    });
+}
+
+// Hàm xử lý sự kiện click cho nút tăng giảm số lượng
+function initQuantityControls() {
+    const quantityInput = document.getElementById('productQuantity');
+    const decreaseBtn = document.getElementById('decreaseQuantity');
+    const increaseBtn = document.getElementById('increaseQuantity');
+
+    if (quantityInput && decreaseBtn && increaseBtn) {
+        decreaseBtn.addEventListener('click', function() {
+            const currentValue = parseInt(quantityInput.value);
+            if (currentValue > 1) {
+                quantityInput.value = currentValue - 1;
+            }
+        });
+
+        increaseBtn.addEventListener('click', function() {
+            const currentValue = parseInt(quantityInput.value);
+            const maxValue = parseInt(quantityInput.getAttribute('max'));
+            if (currentValue < maxValue) {
+                quantityInput.value = currentValue + 1;
+            }
+        });
+
+        // Ensure quantity is within valid range
+        quantityInput.addEventListener('change', function() {
+            const currentValue = parseInt(this.value);
+            const maxValue = parseInt(this.getAttribute('max'));
+
+            if (isNaN(currentValue) || currentValue < 1) {
+                this.value = 1;
+            } else if (currentValue > maxValue) {
+                this.value = maxValue;
+            }
+        });
+    }
+}
+
+// Hàm xử lý rating stars
+function initRatingStars() {
+    const ratingStars = document.querySelectorAll('.rating-stars .bi-star, .rating-stars .bi-star-fill');
+    const ratingInput = document.getElementById('rating');
+
+    if (ratingStars.length > 0 && ratingInput) {
+        // Set initial rating if exists
+        const initialRating = parseInt(ratingInput.value) || 0;
+        updateStars(initialRating);
+        ratingStars.forEach(star => {
+            // Hover effect
+            star.addEventListener('mouseenter', function() {
+                const rating = parseInt(this.getAttribute('data-rating'));
+                hoverStars(rating);
+            });
+            // Click to set rating
+            star.addEventListener('click', function() {
+                const rating = parseInt(this.getAttribute('data-rating'));
+                updateStars(rating);
+                ratingInput.value = rating;
+            });
+        });
+        // Reset stars on mouse leave
+        document.querySelector('.rating-stars').addEventListener('mouseleave', function() {
+            const currentRating = parseInt(ratingInput.value) || 0;
+            updateStars(currentRating);
+        });
+        function hoverStars(rating) {
+            ratingStars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.remove('bi-star');
+                    star.classList.add('bi-star-fill');
+                    star.style.color = '#fcc419';
+                    star.style.transform = 'scale(1.2)';
+                } else {
+                    star.classList.remove('bi-star-fill');
+                    star.classList.add('bi-star');
+                    star.style.color = '';
+                    star.style.transform = 'scale(1)';
+                }
+            });
+        }
+        function updateStars(rating) {
+            ratingStars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.remove('bi-star');
+                    star.classList.add('bi-star-fill');
+                    star.style.color = '#fcc419';
+                } else {
+                    star.classList.remove('bi-star-fill');
+                    star.classList.add('bi-star');
+                    star.style.color = '';
+                }
+            });
+        }
+    }
+};
+</script>
+
+<div class="product-container">
+    <div class="product-card">
+        <div class="row g-0">
+            <div class="col-lg-5">
+                <div class="product-gallery">
+                    <div class="gallery-main">
+                        <div class="zoom-container" id="zoomContainer">
+                            {% if product.image %}
+                                <img src="{{ product.image.url }}" alt="{{ product.name }}" id="mainImage">
+                                <button type="button" class="view-360-btn" title="Xem 360 độ">
+                                    <i class="bi bi-arrow-repeat"></i>
+                                </button>
+                            {% else %}
+                                <div class="no-image" style="height: 400px; display: flex; align-items: center; justify-content: center; background: #f8f9fa; color: #adb5bd;">
+                                    <i class="bi bi-image" style="font-size: 48px;"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% if product.image %}
+                        <div class="gallery-nav prev">
+                            <i class="bi bi-chevron-left"></i>
+                        </div>
+                        <div class="gallery-nav next">
+                            <i class="bi bi-chevron-right"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    {% if product.image %}
+                    <div class="gallery-thumbs">
+                        <div class="gallery-thumb active" data-src="{{ product.image.url }}">
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        </div>
+                        <!-- Giả lập thêm hình ảnh sản phẩm -->
+                        {% if product.image %}
+                        <div class="gallery-thumb" data-src="{{ product.image.url }}">
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        </div>
+                        <div class="gallery-thumb" data-src="{{ product.image.url }}">
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="product-info">
+                    {% if product.category %}
+                    <div class="product-category">
+                        <i class="bi bi-tag"></i> {{ product.category.name }}
+                    </div>
+                    {% endif %}
+
+                    <h1 class="product-title">{{ product.name }}</h1>
+
+                    <div class="product-rating">
+                        <div class="rating-stars">
+                            {% with ''|center:5 as range %}
+                                {% for _ in range %}
+                                    {% if forloop.counter <= product.average_rating %}
+                                        <i class="bi bi-star-fill"></i>
+                                    {% else %}
+                                        <i class="bi bi-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            {% endwith %}
+                        </div>
+                        <div class="rating-count">{{ reviews.count }} đánh giá</div>
+                    </div>
+
+                    <div class="product-price">
+                        <div class="d-flex align-items-end gap-3 mb-2">
+                            <span class="product-sale-price text-danger fw-bold" style="font-size:2.2rem;">{{ product.formatted_sale_price }}</span>
+                            {% if product.discount_price %}
+                                <span class="product-original-price text-muted text-decoration-line-through" style="font-size:1.3rem;">{{ product.formatted_price }}</span>
+                                <span class="discount-badge ms-2" style="background:linear-gradient(90deg,#ff6b6b,#ffa94d);color:#fff;font-weight:bold;padding:6px 16px;border-radius:20px;font-size:1.1rem;">
+                                    -{{ product.discount_percentage }}%
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        {% if product.discount_price %}
+                        <div class="promotion-timer text-center my-3">
+                            <div class="timer-label mb-2">
+                                <i class="bi bi-alarm"></i> Kết thúc sau:
+                            </div>
+                            <div class="countdown d-flex justify-content-center gap-3" id="promotionCountdown">
+                                <div class="countdown-item">
+                                    <div class="countdown-value display-5 fw-bold bg-warning text-white rounded" id="countdown-days">2</div>
+                                    <div class="countdown-label">Ngày</div>
+                                </div>
+                                <div class="countdown-item">
+                                    <div class="countdown-value display-5 fw-bold bg-warning text-white rounded" id="countdown-hours">12</div>
+                                    <div class="countdown-label">Giờ</div>
+                                </div>
+                                <div class="countdown-item">
+                                    <div class="countdown-value display-5 fw-bold bg-warning text-white rounded" id="countdown-minutes">45</div>
+                                    <div class="countdown-label">Phút</div>
+                                </div>
+                                <div class="countdown-item">
+                                    <div class="countdown-value display-5 fw-bold bg-warning text-white rounded" id="countdown-seconds">00</div>
+                                    <div class="countdown-label">Giây</div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="product-description">
+                        {{ product.description }}
+                    </div>
+
+                    <div class="product-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">Mã sản phẩm:</span>
+                            <span class="meta-value">SP{{ product.id }}</span>
+                        </div>
+
+                        <div class="meta-item">
+                            <span class="meta-label">Tình trạng:</span>
+                            <span class="meta-value">
+                                {% if product.stock > 10 %}
+                                    <span class="stock-badge in-stock"><i class="bi bi-check-circle"></i> Còn hàng</span>
+                                {% elif product.stock > 0 %}
+                                    <span class="stock-badge low-stock"><i class="bi bi-exclamation-triangle"></i> Sắp hết hàng ({{ product.stock }})</span>
+                                {% else %}
+                                    <span class="stock-badge out-of-stock"><i class="bi bi-x-circle"></i> Hết hàng</span>
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        {% if product.category %}
+                        <div class="meta-item">
+                            <span class="meta-label">Danh mục:</span>
+                            <span class="meta-value">{{ product.category.name }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    {% if product.stock > 0 %}
+                    <div class="quantity-selector">
+                        <span class="quantity-label">Số lượng:</span>
+                        <div class="quantity-controls">
+                            <button type="button" class="quantity-btn" id="decreaseQuantity"><i class="bi bi-dash"></i></button>
+                            <input type="number" class="quantity-input" id="productQuantity" value="1" min="1" max="{{ product.stock }}">
+                            <button type="button" class="quantity-btn" id="increaseQuantity"><i class="bi bi-plus"></i></button>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="product-actions">
+                        {% if user.is_authenticated and product.stock > 0 %}
+                            <a href="{% url 'add_to_cart' product.id %}" class="btn btn-accent btn-lg add-to-cart-btn" data-product-id="{{ product.id }}">
+                                <i class="bi bi-cart-plus"></i> Thêm vào giỏ hàng
+                            </a>
+                        {% elif not user.is_authenticated and product.stock > 0 %}
+                            <a href="{% url 'login' %}?next={% url 'add_to_cart' product.id %}" class="btn btn-accent btn-lg">
+                                <i class="bi bi-cart-plus"></i> Thêm vào giỏ hàng
+                            </a>
+                        {% endif %}
+
+                        <a href="{% url 'product_list' %}" class="btn btn-outline btn-lg">
+                            <i class="bi bi-arrow-left"></i> Quay lại danh sách
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Tabs -->
+    <div class="product-tabs mt-4">
+        <!-- Tab Buttons -->
+        <ul class="nav nav-tabs" id="productTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="description-tab" data-bs-toggle="tab" data-bs-target="#description" type="button" role="tab" aria-controls="description" aria-selected="true">
+                    <i class="bi bi-info-circle"></i> <span>Mô tả sản phẩm</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="specifications-tab" data-bs-toggle="tab" data-bs-target="#specifications" type="button" role="tab" aria-controls="specifications" aria-selected="false">
+                    <i class="bi bi-list-check"></i> <span>Thông số kỹ thuật</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button" role="tab" aria-controls="reviews" aria-selected="false">
+                    <i class="bi bi-star"></i> <span>Đánh giá ({{ reviews.count }})</span>
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content p-4 border border-top-0 rounded-bottom" id="productTabsContent">
+            <!-- Mô tả Tab -->
+            <div class="tab-pane fade show active" id="description" role="tabpanel" aria-labelledby="description-tab">
+                <h3 class="tab-title"><i class="bi bi-info-circle"></i> Mô tả chi tiết sản phẩm</h3>
+                <div class="tab-content-inner product-description">
+                    {{ product.description|safe }}
+                </div>
+            </div>
+
+            <!-- Thông số kỹ thuật Tab -->
+            <div class="tab-pane fade" id="specifications" role="tabpanel" aria-labelledby="specifications-tab">
+                <h3 class="tab-title"><i class="bi bi-list-check"></i> Thông số kỹ thuật</h3>
+                <div class="tab-content-inner">
+                    <table class="table table-striped">
+                        <tbody>
+                            <tr>
+                                <th style="width: 30%">Tên sản phẩm</th>
+                                <td>{{ product.name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Mã sản phẩm</th>
+                                <td>SP{{ product.id }}</td>
+                            </tr>
+                            {% if product.category %}
+                            <tr>
+                                <th>Danh mục</th>
+                                <td>{{ product.category.name }}</td>
+                            </tr>
+                            {% endif %}
+                            <tr>
+                                <th>Giá bán</th>
+                                <td>{{ product.formatted_price }}</td>
+                            </tr>
+                            {% if product.discount_price %}
+                            <tr>
+                                <th>Giá khuyến mãi</th>
+                                <td>{{ product.formatted_sale_price }}</td>
+                            </tr>
+                            {% endif %}
+                            <tr>
+                                <th>Tình trạng</th>
+                                <td>{{ product.stock }} sản phẩm có sẵn</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Đánh giá Tab -->
+            <div class="tab-pane fade" id="reviews" role="tabpanel" aria-labelledby="reviews-tab">
+                <h3 class="tab-title"><i class="bi bi-star"></i> Đánh giá từ khách hàng</h3>
+                <div class="tab-content-inner">
+                    <!-- Reviews Summary -->
+                    <div class="reviews-summary">
+                        <div class="reviews-average">
+                            <div class="average-number">{{ avg_rating|floatformat:1 }}</div>
+                            <div class="average-stars">
+                                {% for i in "12345"|make_list %}
+                                    {% if forloop.counter <= avg_rating|floatformat:0 %}
+                                        <i class="bi bi-star-fill"></i>
+                                    {% else %}
+                                        <i class="bi bi-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            <div class="average-count">{{ review_count }} đánh giá</div>
+                        </div>
+
+                        <div class="reviews-breakdown">
+                            {% for i in "54321"|make_list %}
+                                {% with i|add:"0" as rating %}
+                                    {% with reviews as all_reviews %}
+                                        {% with 0 as count_for_rating %}
+                                            {% for review in all_reviews %}
+                                                {% if review.rating == rating|add:"0" %}
+                                                    {% with count_for_rating|add:1 as count_for_rating %}
+                                                        {% if forloop.last %}
+                                                            <div class="breakdown-item">
+                                                                <div class="breakdown-label">{{ rating }} sao</div>
+                                                                <div class="breakdown-bar">
+                                                                    {% if all_reviews.count > 0 %}
+                                                                        {% with count_for_rating|floatformat:0 as percentage %}
+                                                                            <div class="breakdown-fill" ></div>
+                                                                        {% endwith %}
+                                                                    {% else %}
+                                                                        <div class="breakdown-fill" style="width: 0%"></div>
+                                                                    {% endif %}
+                                                                </div>
+                                                                <div class="breakdown-count">{{ count_for_rating }}</div>
+                                                            </div>
+                                                        {% endif %}
+                                                    {% endwith %}
+                                                {% elif forloop.last %}
+                                                    <div class="breakdown-item">
+                                                        <div class="breakdown-label">{{ rating }} sao</div>
+                                                        <div class="breakdown-bar">
+                                                            <div class="breakdown-fill" style="width: 0%"></div>
+                                                        </div>
+                                                        <div class="breakdown-count">0</div>
+                                                    </div>
+                                                {% endif %}
+                                            {% empty %}
+                                                <div class="breakdown-item">
+                                                    <div class="breakdown-label">{{ rating }} sao</div>
+                                                    <div class="breakdown-bar">
+                                                        <div class="breakdown-fill" style="width: 0%"></div>
+                                                    </div>
+                                                    <div class="breakdown-count">0</div>
+                                                </div>
+                                            {% endfor %}
+                                        {% endwith %}
+                                    {% endwith %}
+                                {% endwith %}
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Reviews List -->
+                    <div class="reviews-list">
+                        {% if reviews %}
+                            {% for review in reviews %}
+                            <div class="review-item">
+                                <div class="review-header">
+                                    <div class="reviewer-info">
+                                        <div class="reviewer-avatar">{{ review.user.username|slice:":2"|upper }}</div>
+                                        <div>
+                                            <div class="reviewer-name">{{ review.user.username }}</div>
+                                            <div class="review-date">{{ review.created|date:"d/m/Y" }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="review-rating">
+                                        {% for i in "12345"|make_list %}
+                                            {% if forloop.counter <= review.rating %}
+                                                <i class="bi bi-star-fill"></i>
+                                            {% else %}
+                                                <i class="bi bi-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <div class="review-text">{{ review.comment }}</div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> Chưa có đánh giá nào cho sản phẩm này. Hãy là người đầu tiên đánh giá!
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Review Form -->
+                    {% if user.is_authenticated %}
+                    <div class="review-form">
+                        <h4 class="form-title">Để lại đánh giá của bạn</h4>
+                        <form method="post" action="{% url 'product_detail' product.id %}">
+                            {% csrf_token %}
+                            <div class="form-group">
+                                <label class="form-label">Đánh giá của bạn</label>
+                                <div class="rating-stars">
+                                    {% for i in "12345"|make_list %}
+                                        <i class="bi bi-star" data-rating="{{ forloop.counter }}"></i>
+                                    {% endfor %}
+                                </div>
+                                <input type="hidden" name="rating" id="rating" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="{{ form.comment.id_for_label }}" class="form-label">Nhận xét của bạn</label>
+                                <textarea name="comment" id="id_comment" class="form-control" placeholder="Chia sẻ trải nghiệm của bạn về sản phẩm này" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Gửi đánh giá</button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i> Vui lòng <a href="{% url 'login' %}?next={% url 'product_detail' product.id %}">đăng nhập</a> để đánh giá sản phẩm này.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Similar Products Section -->
+    {% if similar_products %}
+    <div class="similar-products">
+        <h3 class="section-title">Sản phẩm tương tự</h3>
+
+        <div class="products-slider">
+            <div class="similar-products-list">
+                {% for similar_product in similar_products %}
+                <div class="product-card-sm">
+                    <div class="product-card-image">
+                        {% if similar_product.discount_price %}
+                            <span class="badge-sale">SALE</span>
+                        {% elif similar_product.created|date:"Y-m-d" > "2023-01-01"|date:"Y-m-d" %}
+                            <span class="badge-new">NEW</span>
+                        {% endif %}
+                        {% if similar_product.image %}
+                            <img src="{{ similar_product.image.url }}" alt="{{ similar_product.name }}">
+                        {% else %}
+                            <div class="no-image" style="display: flex; align-items: center; justify-content: center; background: #f8f9fa; color: #adb5bd;">
+                                <i class="bi bi-image" style="font-size: 32px;"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="product-card-body">
+                        <h5 class="product-card-title">{{ similar_product.name }}</h5>
+                        <div class="product-card-price">
+                            {% if similar_product.discount_price %}
+                                <span class="price-original-sm">{{ similar_product.formatted_price }}</span>
+                                <span class="price-current-sm">{{ similar_product.formatted_sale_price }}</span>
+                            {% else %}
+                                <span class="price-current-sm">{{ similar_product.formatted_price }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="product-card-actions">
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'add_to_cart' similar_product.id %}" class="btn btn-buy-now-sm">Mua ngay</a>
+                            {% else %}
+                                <a href="{% url 'login' %}?next={% url 'add_to_cart' similar_product.id %}" class="btn btn-buy-now-sm">Mua ngay</a>
+                            {% endif %}
+                            <a href="{% url 'product_detail' similar_product.id %}" class="btn btn-detail-sm">Chi tiết</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+</div>
+{% endblock %}

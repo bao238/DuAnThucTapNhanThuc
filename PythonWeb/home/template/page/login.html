@@ -1,0 +1,107 @@
+{% extends "page/base.html" %}
+{% block title %}Đăng nhập{% endblock %}
+
+{% block content %}
+<style>
+body {
+    background: linear-gradient(120deg, #a1c4fd 0%, #c2e9fb 100%);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.login-container {
+    max-width: 400px;
+    margin: 60px auto;
+    padding: 40px 30px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+    animation: fadeIn 0.7s;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(40px);}
+    to { opacity: 1; transform: none;}
+}
+
+.login-container h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #007bff;
+    letter-spacing: 1px;
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: #444;
+}
+
+input[type="text"],
+input[type="password"] {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 20px;
+    border: 1.5px solid #b2bec3;
+    border-radius: 10px;
+    font-size: 15px;
+    box-sizing: border-box;
+    transition: border-color 0.3s;
+    background: #f8fafc;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus {
+    border-color: #007bff;
+    outline: none;
+    background: #eaf6ff;
+}
+
+button[type="submit"] {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(90deg, #007bff 0%, #00c6ff 100%);
+    color: white;
+    font-size: 17px;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,123,255,0.08);
+    transition: background 0.3s;
+}
+
+button[type="submit"]:hover {
+    background: linear-gradient(90deg, #0056b3 0%, #00aaff 100%);
+}
+
+p[style*="color: red"] {
+    text-align: center;
+    color: #e74c3c !important;
+    font-weight: bold;
+    margin-bottom: 10px;
+    font-size: 15px;
+}
+</style>
+
+<div class="login-container">
+    <h2>Đăng nhập</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p style="color: red;">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <label for="username">Tên đăng nhập:</label>
+        <input type="text" name="username" id="username" required>
+
+        <label for="password">Mật khẩu:</label>
+        <input type="password" name="password" id="password" required>
+
+        <button type="submit">Đăng nhập</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopAnBaoQuan - Trang chủ</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
+  <style>
+    /* Custom CSS */
+    :root {
+      --primary-color: #4361ee;
+      --primary-color-rgb: 67, 97, 238;
+      --secondary-color: #f8f9fc;
+      --accent-color: #ffbe0b;
+      --success-color: #1cc88a;
+      --danger-color: #e74a3b;
+      --dark-color: #2d3748;
+      --light-color: #f8f9fa;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f8f9fa;
+    }
+
+    /* Modern Navbar Styling */
+    .navbar {
+      background: #4361ee !important;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1) !important;
+      padding: 10px 0;
+    }
+
+    .navbar-brand {
+      font-weight: 700;
+      font-size: 1.4rem;
+      color: white !important;
+    }
+
+    .navbar-brand i {
+      color: #ffbe0b;
+      font-size: 1.6rem;
+      margin-right: 8px;
+    }
+
+    .nav-link {
+      color: rgba(255, 255, 255, 0.9) !important;
+      font-weight: 500;
+      padding: 8px 15px !important;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: white !important;
+      background-color: rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+    }
+
+    .nav-link i {
+      margin-right: 6px;
+    }
+
+    .navbar .dropdown-menu {
+      margin-top: 10px;
+      border: none;
+      border-radius: 8px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .navbar .dropdown-item {
+      padding: 8px 15px;
+      transition: all 0.2s ease;
+    }
+
+    .navbar .dropdown-item:hover {
+      background-color: #f0f4ff;
+      color: #4361ee;
+    }
+
+    .navbar .dropdown-item i {
+      margin-right: 8px;
+      color: #4361ee;
+    }
+
+    .navbar .search-form {
+      position: relative;
+      width: 250px;
+    }
+
+    .navbar .search-input {
+      width: 100%;
+      border-radius: 30px;
+      padding: 8px 15px;
+      padding-right: 40px;
+      border: none;
+      background-color: rgba(255, 255, 255, 0.2);
+      color: white;
+    }
+
+    .navbar .search-input::placeholder {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .navbar .search-input:focus {
+      outline: none;
+      background-color: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+    }
+
+    .navbar .search-btn {
+      position: absolute;
+      right: 5px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: white;
+      font-size: 1rem;
+      transition: all 0.2s ease;
+    }
+
+    .navbar .search-btn:hover {
+      color: #ffbe0b;
+      transform: translateY(-50%) scale(1.1);
+    }
+
+    .navbar .search-tooltip {
+      position: absolute;
+      top: calc(100% + 5px);
+      left: 0;
+      background-color: rgba(0, 0, 0, 0.7);
+      color: white;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(5px);
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+
+    .navbar .search-form:hover .search-tooltip {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .navbar .cart-btn {
+      background-color: #ffbe0b;
+      color: #333 !important;
+      border-radius: 30px;
+      padding: 8px 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .navbar .cart-btn:hover {
+      background-color: #ffd447;
+      transform: translateY(-2px);
+    }
+
+    .navbar .cart-badge {
+      position: absolute;
+      top: -5px;
+      right: -8px;
+      background-color: #ef476f;
+      color: white;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border: 2px solid #4361ee;
+    }
+
+    .navbar .user-dropdown {
+      margin-left: 8px;
+    }
+
+    .navbar .user-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.15);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      border: none;
+      transition: all 0.2s ease;
+    }
+
+    .navbar .user-btn:hover {
+      background-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .navbar .user-dropdown .dropdown-menu {
+      right: 0;
+      left: auto;
+    }
+
+    /* Mobile navbar adjustments */
+    @media (max-width: 992px) {
+      .navbar .search-form {
+        width: 100%;
+        margin: 10px 0;
+      }
+
+      .navbar .cart-btn {
+        margin-top: 10px;
+        width: 100%;
+        justify-content: center;
+      }
+
+      .navbar .user-dropdown {
+        margin-top: 10px;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+      }
+    }
+
+    .card {
+      transition: transform 0.3s, box-shadow 0.3s;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    .card-img-top {
+      height: 180px;
+      object-fit: contain;
+      padding: 10px;
+      background-color: #f8f9fa;
+    }
+
+    .banner {
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+
+    .banner-img {
+      height: 400px;
+      object-fit: cover;
+      width: 100%;
+    }
+
+    .featured-products {
+      background-color: var(--secondary-color);
+      padding: 30px 0;
+      border-radius: 10px;
+      margin-bottom: 30px;
+    }
+
+    .featured-title {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 25px;
+    }
+
+    .featured-title:after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 0;
+      width: 50px;
+      height: 3px;
+      background-color: var(--primary-color);
+    }
+
+    .swiper {
+      width: 100%;
+      padding: 20px 0;
+    }
+
+    /* Chat bubble */
+    .chat-bubble {
+      position: fixed;
+      bottom: 30px;
+      right: 30px; /* Ensure it's on the right side */
+      width: 60px;
+      height: 60px;
+      background-color: var(--primary-color);
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      font-size: 24px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      z-index: 1000;
+      transition: all 0.3s ease;
+      animation: pulse 2s infinite;
+    }
+
+    .chat-bubble:hover {
+      transform: scale(1.05);
+      background-color: #3a5bc7;
+      animation: none;
+    }
+
+    .chat-bubble:hover .chat-tooltip {
+      opacity: 1;
+      transform: translateX(0);
+      visibility: visible;
+    }
+
+    /* Tooltip for chat bubble */
+    .chat-tooltip {
+      position: absolute;
+      right: 70px;
+      background-color: rgba(0, 0, 0, 0.7);
+      color: white;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 14px;
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(10px);
+      transition: all 0.3s ease;
+    }
+
+    .chat-tooltip:after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: -6px;
+      transform: translateY(-50%);
+      border-width: 6px 0 6px 6px;
+      border-style: solid;
+      border-color: transparent transparent transparent rgba(0, 0, 0, 0.7);
+    }
+
+    /* Notification indicator */
+    .chat-notification {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background-color: #ff4757;
+      color: white;
+      font-size: 12px;
+      font-weight: bold;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+      animation: bounce 1s infinite alternate;
+    }
+
+    /* Pulse animation for chat bubble */
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(67, 97, 238, 0.7);
+      }
+      70% {
+        box-shadow: 0 0 0 10px rgba(67, 97, 238, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(67, 97, 238, 0);
+      }
+    }
+
+    /* Bounce animation for notification */
+    @keyframes bounce {
+      from {
+        transform: scale(1);
+      }
+      to {
+        transform: scale(1.2);
+      }
+    }
+
+    .chat-window {
+      position: fixed;
+      bottom: 100px;
+      right: 30px;
+      width: 350px;
+      height: 450px;
+      background-color: white;
+      border-radius: 15px;
+      box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+      z-index: 999;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      background-color: var(--primary-color);
+      color: white;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chat-header-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chat-avatar {
+      width: 36px;
+      height: 36px;
+      background-color: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 18px;
+    }
+
+    .chat-status {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 12px;
+      position: relative;
+      padding-left: 12px;
+    }
+
+    .chat-status::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 8px;
+      height: 8px;
+      background-color: #2ecc71;
+      border-radius: 50%;
+    }
+
+    /* Quick Actions Menu */
+    .chat-quick-actions {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 15px;
+      background-color: #f8f9fa;
+      border-bottom: 1px solid #eee;
+    }
+
+    .quick-action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: none;
+      border: none;
+      padding: 8px 5px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      width: 60px;
+    }
+
+    .quick-action-btn:hover {
+      background-color: rgba(67, 97, 238, 0.1);
+    }
+
+    .quick-action-btn i {
+      font-size: 18px;
+      color: var(--primary-color);
+      margin-bottom: 5px;
+    }
+
+    .quick-action-btn span {
+      font-size: 11px;
+      color: #495057;
+      text-align: center;
+    }
+
+    /* Product Suggestions */
+    .product-suggestions {
+      position: absolute;
+      bottom: 60px;
+      left: 0;
+      right: 0;
+      background-color: white;
+      border-top: 1px solid #eee;
+      max-height: 250px;
+      display: none;
+      flex-direction: column;
+    }
+
+    .suggestions-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 15px;
+      background-color: #f8f9fa;
+      border-bottom: 1px solid #eee;
+    }
+
+    .btn-close-suggestions {
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: #6c757d;
+      cursor: pointer;
+    }
+
+    .suggestions-body {
+      padding: 10px;
+      overflow-y: auto;
+      max-height: 200px;
+    }
+
+    .suggestion-item {
+      display: flex;
+      align-items: center;
+      padding: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      margin-bottom: 8px;
+    }
+
+    .suggestion-item:hover {
+      background-color: #f8f9fa;
+    }
+
+    .suggestion-image {
+      width: 50px;
+      height: 50px;
+      border-radius: 8px;
+      object-fit: cover;
+      margin-right: 10px;
+    }
+
+    .suggestion-info {
+      flex-grow: 1;
+    }
+
+    .suggestion-name {
+      font-weight: 500;
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+
+    .suggestion-price {
+      color: var(--primary-color);
+      font-weight: 500;
+      font-size: 13px;
+    }
+
+    /* Chat Body */
+    .chat-body {
+      flex-grow: 1;
+      padding: 15px;
+      overflow-y: auto;
+    }
+
+    .chat-footer {
+      padding: 10px;
+      border-top: 1px solid #eee;
+      display: flex;
+    }
+
+    .chat-input {
+      flex-grow: 1;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      padding: 8px 15px;
+      margin-right: 10px;
+    }
+
+    .chat-send {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 20px;
+      padding: 8px 15px;
+      cursor: pointer;
+    }
+
+    .message {
+      margin-bottom: 10px;
+      max-width: 80%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      position: relative;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      animation: messageAppear 0.3s ease-out;
+    }
+
+    /* Product Card in Chat */
+    .product-card {
+      padding: 0;
+      overflow: hidden;
+      max-width: 90%;
+    }
+
+    .product-card-content {
+      display: flex;
+      background-color: white;
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .product-card-image {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+    }
+
+    .product-card-info {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .product-card-name {
+      font-weight: 500;
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+
+    .product-card-price {
+      color: var(--primary-color);
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .product-card-link {
+      display: inline-block;
+      padding: 5px 10px;
+      background-color: var(--primary-color);
+      color: white;
+      border-radius: 50px;
+      font-size: 12px;
+      text-decoration: none;
+      text-align: center;
+      border: none;
+      cursor: pointer;
+    }
+
+    .product-details {
+      background-color: white;
+      border-radius: 12px;
+      padding: 15px;
+      margin-top: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .product-details h5 {
+      color: var(--primary-color);
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .product-details p {
+      margin: 8px 0;
+      font-size: 14px;
+    }
+
+    .product-details ul {
+      margin: 8px 0;
+      padding-left: 20px;
+    }
+
+    .product-details li {
+      margin-bottom: 5px;
+      font-size: 13px;
+    }
+
+    /* Orders List in Chat */
+    .orders-list {
+      padding: 0;
+      max-width: 90%;
+    }
+
+    .orders-list-content {
+      background-color: white;
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .orders-list-content h6 {
+      padding: 12px;
+      margin: 0;
+      background-color: #f8f9fa;
+      border-bottom: 1px solid #eee;
+    }
+
+    .orders-table {
+      padding: 10px;
+    }
+
+    .order-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-bottom: 1px solid #f1f1f1;
+      font-size: 13px;
+    }
+
+    .order-item:last-child {
+      border-bottom: none;
+    }
+
+    .order-status {
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 50px;
+      font-size: 12px;
+    }
+
+    .order-status.đang-giao-hàng {
+      background-color: #fff8e1;
+      color: #ffa000;
+    }
+
+    .order-status.đã-giao {
+      background-color: #e8f5e9;
+      color: #4caf50;
+    }
+
+    .order-status.đã-hủy {
+      background-color: #ffebee;
+      color: #f44336;
+    }
+
+    .view-all-orders {
+      display: block;
+      text-align: center;
+      padding: 10px;
+      background-color: #f8f9fa;
+      color: var(--primary-color);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    @keyframes messageAppear {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .user-message {
+      background-color: var(--primary-color);
+      color: white;
+      margin-left: auto;
+      border-bottom-right-radius: 5px;
+    }
+
+    .bot-message {
+      background-color: #f1f1f1;
+      margin-right: auto;
+      border-bottom-left-radius: 5px;
+    }
+
+    /* Typing indicator */
+    .typing-indicator {
+      display: none;
+      background-color: #f1f1f1;
+      padding: 12px 16px;
+      border-radius: 18px;
+      border-bottom-left-radius: 5px;
+      margin-right: auto;
+      margin-bottom: 10px;
+      width: 70px;
+      position: relative;
+    }
+
+    .typing-indicator span {
+      height: 8px;
+      width: 8px;
+      float: left;
+      margin: 0 1px;
+      background-color: #9E9EA1;
+      display: block;
+      border-radius: 50%;
+      opacity: 0.4;
+    }
+
+    .typing-indicator span:nth-of-type(1) {
+      animation: typing 1s infinite 0s;
+    }
+
+    .typing-indicator span:nth-of-type(2) {
+      animation: typing 1s infinite 0.2s;
+    }
+
+    .typing-indicator span:nth-of-type(3) {
+      animation: typing 1s infinite 0.4s;
+    }
+
+    @keyframes typing {
+      0% {
+        transform: translateY(0px);
+      }
+      33% {
+        transform: translateY(-5px);
+      }
+      66% {
+        transform: translateY(0px);
+      }
+    }
+
+    /* Product badges */
+    .product-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      z-index: 1;
+    }
+
+    .badge-new {
+      background-color: var(--primary-color);
+      color: white;
+    }
+
+    .badge-sale {
+      background-color: var(--danger-color);
+      color: white;
+    }
+
+    .badge-hot {
+      background-color: var(--accent-color);
+      color: #333;
+    }
+
+    /* Footer enhancement */
+    footer {
+      background: linear-gradient(135deg, #2c3e50, #34495e) !important;
+      color: white !important;
+    }
+
+    footer a.text-dark {
+      color: #ddd !important;
+      transition: color 0.3s;
+    }
+
+    footer a.text-dark:hover {
+      color: white !important;
+      text-decoration: none;
+    }
+
+    footer .text-uppercase {
+      color: white;
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+
+    footer .bi {
+      transition: transform 0.3s;
+    }
+
+    footer .bi:hover {
+      transform: scale(1.2);
+    }
+  </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="{% url 'product_list' %}">
+        <i class="bi bi-shop"></i>
+        <span>ShopAnBaoQuan</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#ecomNavbar"
+              aria-controls="ecomNavbar" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="ecomNavbar">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link {% if request.path == '/product/' %}active{% endif %}" href="{% url 'product_list' %}">
+              <i class="bi bi-house-door"></i> Trang chủ
+            </a>
+          </li>
+
+          <!-- Dropdown phân loại -->
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="productCategoryDropdown" role="button"
+               data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-grid"></i> Phân loại
+            </a>
+            <ul class="dropdown-menu animate__animated animate__fadeIn" aria-labelledby="productCategoryDropdown">
+              <li>
+                <a class="dropdown-item" href="{% url 'category_products' 'Điện Thoại' %}">
+                  <i class="bi bi-phone"></i> Điện thoại
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" href="{% url 'category_products' 'Laptop' %}">
+                  <i class="bi bi-laptop"></i> Laptop
+                </a>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item" href="#">
+                  <i class="bi bi-headphones"></i> Phụ kiện
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" href="#">
+                  <i class="bi bi-smartwatch"></i> Đồng hồ thông minh
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link {% if '/order/' in request.path %}active{% endif %}" href="{% url 'order_list' %}">
+              <i class="bi bi-box-seam"></i> Đơn hàng
+            </a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="aboutDropdown" role="button"
+               data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-info-circle"></i> Về chúng tôi
+            </a>
+            <ul class="dropdown-menu animate__animated animate__fadeIn" aria-labelledby="aboutDropdown">
+              <li class="px-3 py-2" style="max-width: 320px; white-space: normal;">
+                <div class="fw-bold mb-1">ShopAnBaoQuan</div>
+                <div class="mb-1">Chuyên cung cấp các sản phẩm công nghệ chính hãng, giá tốt, dịch vụ tận tâm.</div>
+                <div class="mb-1"><i class="bi bi-geo-alt"></i> 63 Lê Văn Long, Đà Nẵng</div>
+                <div class="mb-1"><i class="bi bi-telephone"></i> 012 3456 789</div>
+                <div class="mb-1"><i class="bi bi-envelope"></i> shopanbaoquan@gmail.com</div>
+                <div class="text-muted small">Mở cửa: 8:00 - 21:00 hàng ngày</div>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{% url 'about' %}">Xem thêm về Shop</a></li>
+            </ul>
+          </li>
+        </ul>
+
+        <form class="search-form d-flex me-3" role="search" method="get" action="{% url 'search_products' %}">
+          <div class="position-relative w-100">
+            <input class="form-control search-input" type="search" name="q" placeholder="Tìm kiếm sản phẩm, mô tả..." aria-label="Search" value="{{ query|default:'' }}" />
+            <button class="search-btn" type="submit">
+              <i class="bi bi-search"></i>
+            </button>
+            <div class="search-tooltip">Tìm kiếm theo tên hoặc mô tả sản phẩm</div>
+          </div>
+        </form>
+
+        <a href="{% url 'view_cart' %}" class="cart-btn position-relative">
+          <i class="bi bi-cart3"></i>
+          <span>Giỏ hàng</span>
+          <span class="cart-badge">{{ cart_count }}</span>
+        </a>
+
+        <div class="user-dropdown dropdown">
+          <button class="user-btn dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-person"></i>
+          </button>
+          <ul class="dropdown-menu animate__animated animate__fadeIn" aria-labelledby="userDropdown">
+            {% if user.is_authenticated %}
+              <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="bi bi-person-circle"></i> Tài khoản</a></li>
+              <li><a class="dropdown-item" href="{% url 'order_list' %}"><i class="bi bi-box-seam"></i> Đơn hàng</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form action="{% url 'logout' %}" method="post" style="margin: 0;">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-item text-danger" style="width: 100%; text-align: left; border: none; background: none; padding: 8px 16px;">
+                    <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                  </button>
+                </form>
+              </li>
+            {% else %}
+              <li><a class="dropdown-item" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right"></i> Đăng nhập</a></li>
+              <li><a class="dropdown-item" href="{% url 'register' %}"><i class="bi bi-person-plus"></i> Đăng ký</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Nội dung chính -->
+  <div class="container my-4 flex-grow-1">
+    {% block banner %}{% endblock %}
+    {% block featured_products %}{% endblock %}
+    {% block content %}{% endblock %}
+  </div>
+
+  <!-- Chat Bubble with improved positioning -->
+  <div class="chat-bubble animate__animated animate__bounceIn" id="chatBubble">
+    <i class="bi bi-chat-dots-fill"></i>
+    <span class="chat-notification">1</span>
+    <div class="chat-tooltip">Hỗ trợ trực tuyến</div>
+  </div>
+
+  <!-- Chat Window -->
+  <div class="chat-window animate__animated animate__fadeIn">
+    <div class="chat-header">
+      <div class="chat-header-info">
+        <div class="chat-avatar">
+          <i class="bi bi-headset"></i>
+        </div>
+        <div>
+          <h6 class="m-0">Hỗ trợ trực tuyến</h6>
+          <small class="chat-status">Online</small>
+        </div>
+      </div>
+      <button class="btn-close btn-close-white" id="chatClose"></button>
+    </div>
+
+    <!-- Quick Actions Menu -->
+    <div class="chat-quick-actions">
+      <button class="quick-action-btn" data-action="products">
+        <i class="bi bi-box-seam"></i>
+        <span>Sản phẩm</span>
+      </button>
+      <button class="quick-action-btn" data-action="orders">
+        <i class="bi bi-receipt"></i>
+        <span>Đơn hàng</span>
+      </button>
+      <button class="quick-action-btn" data-action="shipping">
+        <i class="bi bi-truck"></i>
+        <span>Vận chuyển</span>
+      </button>
+      <button class="quick-action-btn" data-action="contact">
+        <i class="bi bi-telephone"></i>
+        <span>Liên hệ</span>
+      </button>
+    </div>
+
+    <div class="chat-body" id="chatBody">
+      <div class="message bot-message">
+        Xin chào! Tôi có thể giúp gì cho bạn hôm nay?
+      </div>
+      <div class="message bot-message">
+        Bạn có thể hỏi tôi về sản phẩm, đơn hàng hoặc chính sách của shop, hoặc dùng các nút tắt ở trên.
+      </div>
+      <div class="typing-indicator" id="typingIndicator">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+
+    <!-- Product Suggestions Container -->
+    <div class="product-suggestions" id="productSuggestions">
+      <div class="suggestions-header">
+        <h6 class="m-0">Sản phẩm gợi ý</h6>
+        <button class="btn-close-suggestions" id="closeSuggestions">&times;</button>
+      </div>
+      <div class="suggestions-body" id="suggestionsBody">
+        <!-- Products will be dynamically added here -->
+      </div>
+    </div>
+
+    <div class="chat-footer">
+      <input type="text" class="chat-input" placeholder="Nhập tin nhắn..." id="chatInput">
+      <button class="chat-send" id="chatSend">
+        <i class="bi bi-send-fill"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Footer cố định đáy -->
+  <footer class="text-center text-lg-start border-top mt-auto">
+    <div class="container p-4">
+      <div class="row">
+        <div class="col-lg-3 col-md-6 mb-4">
+          <h5 class="text-uppercase">Về ShopAnBaoQuan</h5>
+          <p>ShopAnBaoQuan là nơi cung cấp sản phẩm công nghệ chất lượng cao với giá tốt nhất. Cảm ơn bạn đã tin tưởng mua sắm cùng chúng tôi!</p>
+          <div class="mt-3">
+            <a href="#" class="text-dark me-3"><i class="bi bi-facebook fs-4"></i></a>
+            <a href="#" class="text-dark me-3"><i class="bi bi-instagram fs-4"></i></a>
+            <a href="#" class="text-dark me-3"><i class="bi bi-twitter fs-4"></i></a>
+            <a href="#" class="text-dark"><i class="bi bi-youtube fs-4"></i></a>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+          <h5 class="text-uppercase">Danh mục sản phẩm</h5>
+          <ul class="list-unstyled mb-0">
+            <li><a class="text-dark" href="{% url 'category_products' 'Điện Thoại' %}"><i class="bi bi-phone me-2"></i>Điện thoại</a></li>
+            <li><a class="text-dark" href="{% url 'category_products' 'Laptop' %}"><i class="bi bi-laptop me-2"></i>Laptop</a></li>
+            <li><a class="text-dark" href="#"><i class="bi bi-headphones me-2"></i>Phụ kiện</a></li>
+            <li><a class="text-dark" href="#"><i class="bi bi-smartwatch me-2"></i>Đồng hồ thông minh</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+          <h5 class="text-uppercase">Hỗ trợ khách hàng</h5>
+          <ul class="list-unstyled mb-0">
+            <li><a class="text-dark" href="#"><i class="bi bi-question-circle me-2"></i>Câu hỏi thường gặp</a></li>
+            <li><a class="text-dark" href="#"><i class="bi bi-truck me-2"></i>Chính sách vận chuyển</a></li>
+            <li><a class="text-dark" href="#"><i class="bi bi-arrow-return-left me-2"></i>Chính sách đổi trả</a></li>
+            <li><a class="text-dark" href="#"><i class="bi bi-shield-check me-2"></i>Chính sách bảo hành</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+          <h5 class="text-uppercase">Liên hệ</h5>
+          <ul class="list-unstyled mb-0">
+            <li><i class="bi bi-geo-alt me-2"></i>63 Lê Văn Long, P.Thanh Bình, Q.Hải Châu, TP.Đà Nẵng</li>
+            <li><i class="bi bi-telephone me-2"></i>012 3456 789</li>
+            <li><i class="bi bi-envelope me-2"></i>shopanbaoquan@gmail.com</li>
+            <li><i class="bi bi-clock me-2"></i>8:00 - 21:00, T2 - CN</li>
+          </ul>
+          <div class="mt-3">
+            <img src="https://cdn.haitrieu.com/wp-content/uploads/2022/10/Icon-VNPAY-QR-1024x800.png" alt="VNPAY" height="30" class="me-2">
+            <img src="https://cdn.haitrieu.com/wp-content/uploads/2022/10/Logo-MoMo-Square.png" alt="MoMo" height="30" class="me-2">
+            <img src="https://cdn.haitrieu.com/wp-content/uploads/2022/10/Logo-ZaloPay-Square.png" alt="ZaloPay" height="30" class="me-2">
+            <img src="https://cdn.haitrieu.com/wp-content/uploads/2022/10/Logo-Visa-Card.png" alt="Visa" height="30">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="text-center py-3">
+      2025 ShopAnBaoQuan. Tất cả quyền được bảo lưu.
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
+  <script>
+    // Initialize Swiper
+    document.addEventListener('DOMContentLoaded', function() {
+      // Khởi tạo rating stars
+      const ratingStars = document.querySelectorAll('.rating-stars .bi-star');
+      if (ratingStars.length > 0) {
+        ratingStars.forEach(star => {
+          star.addEventListener('click', function() {
+            const rating = this.getAttribute('data-rating');
+            highlightStars(rating);
+            setRating(rating);
+          });
+
+          star.addEventListener('mouseover', function() {
+            const rating = this.getAttribute('data-rating');
+            highlightStars(rating);
+          });
+
+          star.addEventListener('mouseout', function() {
+            resetStars();
+          });
+        });
+      }
+      // Featured products swiper
+      const featuredSwiper = new Swiper('.featured-swiper', {
+        slidesPerView: 1,
+        spaceBetween: 20,
+        pagination: {
+          el: '.swiper-pagination',
+          clickable: true,
+        },
+        navigation: {
+          nextEl: '.swiper-button-next',
+          prevEl: '.swiper-button-prev',
+        },
+        breakpoints: {
+          640: {
+            slidesPerView: 2,
+          },
+          768: {
+            slidesPerView: 3,
+          },
+          1024: {
+            slidesPerView: 4,
+          },
+        },
+      });
+
+      // Chat functionality
+      const chatBubble = document.getElementById('chatBubble');
+      const chatNotification = document.querySelector('.chat-notification');
+      const chatWindow = document.querySelector('.chat-window');
+      const chatClose = document.getElementById('chatClose');
+      const chatInput = document.getElementById('chatInput');
+      const chatSend = document.getElementById('chatSend');
+      const chatBody = document.getElementById('chatBody');
+      const typingIndicator = document.getElementById('typingIndicator');
+
+      // Ensure chat bubble is positioned correctly
+      function ensureChatBubblePosition() {
+        // Force the chat bubble to be on the right side
+        chatBubble.style.right = '30px';
+        chatBubble.style.left = 'auto';
+
+        // Also ensure the chat window is positioned correctly
+        chatWindow.style.right = '30px';
+        chatWindow.style.left = 'auto';
+      }
+
+      // Call this function on page load and window resize
+      ensureChatBubblePosition();
+      window.addEventListener('resize', ensureChatBubblePosition);
+
+      // Auto show chat bubble after 3 seconds
+      setTimeout(function() {
+        chatBubble.classList.remove('animate__bounceIn');
+        chatBubble.classList.add('animate__tada');
+
+        // Show a new message notification after 5 seconds
+        setTimeout(function() {
+          chatNotification.style.display = 'flex';
+        }, 5000);
+      }, 3000);
+
+      // Add keyboard shortcut to open chat (Alt+C)
+      document.addEventListener('keydown', function(e) {
+        if (e.altKey && e.key === 'c') {
+          if (chatWindow.style.display !== 'flex') {
+            chatBubble.click(); // Simulate click on chat bubble
+          }
+        }
+      });
+
+      // Toggle chat window
+      chatBubble.addEventListener('click', function() {
+        chatWindow.style.display = 'flex';
+        chatBubble.style.display = 'none';
+        chatNotification.style.display = 'none';
+
+        // Load chat history when opening chat
+        loadChatHistory();
+
+        // Focus on input field
+        setTimeout(() => chatInput.focus(), 300);
+
+        // Show welcome message with typing indicator
+        if (sessionStorage.getItem('chatOpened') !== 'true') {
+          setTimeout(function() {
+            showTypingIndicator();
+
+            setTimeout(function() {
+              hideTypingIndicator();
+              addBotMessage('Chào mừng bạn quay trở lại! Bạn cần hỗ trợ gì hôm nay?');
+              sessionStorage.setItem('chatOpened', 'true');
+            }, 2000);
+          }, 1000);
+        }
+      });
+
+      chatClose.addEventListener('click', function() {
+        // Save chat history before closing
+        saveChatHistory();
+
+        // Hide chat window and show bubble
+        chatWindow.style.display = 'none';
+        chatBubble.style.display = 'flex';
+      });
+
+      // Helper functions for chat
+      function showTypingIndicator() {
+        typingIndicator.style.display = 'block';
+        chatBody.scrollTop = chatBody.scrollHeight;
+      }
+
+      function hideTypingIndicator() {
+        typingIndicator.style.display = 'none';
+      }
+
+      function addBotMessage(text) {
+        const botMessageDiv = document.createElement('div');
+        botMessageDiv.className = 'message bot-message';
+        botMessageDiv.textContent = text;
+        chatBody.appendChild(botMessageDiv);
+        chatBody.scrollTop = chatBody.scrollHeight;
+      }
+
+      // Product data - sử dụng hình ảnh sản phẩm thực tế từ trang web
+      const featuredProducts = [
+        {
+          id: 1,
+          name: 'Laptop Lenovo Ideapad',
+          price: '13.330.000đ',
+          image: 'https://cdn.tgdd.vn/Products/Images/44/282885/asus-vivobook-15-x1504va-nj025w-thumb-600x600.jpg'
+        },
+        {
+          id: 2,
+          name: 'Samsung Galaxy A06',
+          price: '12.222đ',
+          image: 'https://cdn2.cellphones.com.vn/358x358,webp,q100/media/catalog/product/1/4/14_1_9_2_9.jpg'
+        },
+        {
+          id: 3,
+          name: 'Samsung Galaxy s25ultra',
+          price: '555đ',
+          image: 'https://cdn.tgdd.vn/Products/Images/42/305658/samsung-galaxy-s24-ultra-xam-thumb-600x600.jpg'
+        },
+        {
+          id: 4,
+          name: 'Laptop Dell Latitude 7420',
+          price: '2đ',
+          image: 'https://cdn.tgdd.vn/Products/Images/44/302150/dell-latitude-3520-i5-70251603-thumb-600x600.jpg'
+        }
+      ];
+
+      // Save chat history in local storage
+      function saveChatHistory() {
+        // Get current messages
+        const messages = [];
+        const messageElements = chatBody.querySelectorAll('.message');
+
+        // Only save the last 20 messages to avoid storage issues
+        const maxMessages = 20;
+        const startIndex = messageElements.length > maxMessages ? messageElements.length - maxMessages : 0;
+
+        for (let i = startIndex; i < messageElements.length; i++) {
+          const el = messageElements[i];
+          messages.push({
+            type: el.classList.contains('user-message') ? 'user' : 'bot',
+            text: el.textContent.trim()
+          });
+        }
+
+        // Save to local storage
+        localStorage.setItem('chatHistory', JSON.stringify(messages));
+      }
+
+      // Load chat history from local storage
+      function loadChatHistory() {
+        const history = localStorage.getItem('chatHistory');
+        if (history) {
+          try {
+            const messages = JSON.parse(history);
+
+            // Only load history if there are messages and the chat body is empty
+            if (messages.length > 0 && chatBody.querySelectorAll('.message').length <= 2) {
+              // Clear default messages
+              chatBody.innerHTML = '';
+
+              // Add messages to chat
+              messages.forEach(msg => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${msg.type === 'user' ? 'user-message' : 'bot-message'}`;
+                messageDiv.textContent = msg.text;
+                chatBody.appendChild(messageDiv);
+              });
+
+              // Scroll to bottom
+              chatBody.scrollTop = chatBody.scrollHeight;
+            }
+          } catch (e) {
+            console.error('Error loading chat history:', e);
+          }
+        }
+      }
+
+      // Dữ liệu đơn hàng mẫu - trong thực tế sẽ lấy từ cơ sở dữ liệu
+      const sampleOrders = [
+        { id: 'DH123456', status: 'đang-giao-hàng', statusText: 'Đang giao hàng', date: '02/05/2025', total: '2.590.000đ' },
+        { id: 'DH123455', status: 'đã-giao', statusText: 'Đã giao', date: '28/04/2025', total: '1.790.000đ' },
+        { id: 'DH123454', status: 'đã-hủy', statusText: 'Đã hủy', date: '25/04/2025', total: '890.000đ' }
+      ];
+
+      // Quick action buttons functionality
+      const quickActionBtns = document.querySelectorAll('.quick-action-btn');
+      const productSuggestions = document.getElementById('productSuggestions');
+      const suggestionsBody = document.getElementById('suggestionsBody');
+      const closeSuggestions = document.getElementById('closeSuggestions');
+
+      // Setup quick action buttons
+      quickActionBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+          const action = this.getAttribute('data-action');
+          handleQuickAction(action);
+        });
+      });
+
+      // Close product suggestions
+      closeSuggestions.addEventListener('click', function() {
+        productSuggestions.style.display = 'none';
+      });
+
+      // Handle quick action button clicks
+      function handleQuickAction(action) {
+        switch(action) {
+          case 'products':
+            showProductSuggestions();
+            break;
+          case 'orders':
+            showOrderInfo();
+            break;
+          case 'shipping':
+            addBotMessage('Chúng tôi giao hàng toàn quốc, phí ship từ 20.000đ - 40.000đ tùy khu vực. Thời gian giao hàng từ 1-3 ngày tùy địa điểm.');
+            break;
+          case 'contact':
+            addBotMessage('Bạn có thể liên hệ với chúng tôi qua:\n- Hotline: (028) 3835 4409\n- Email: support@shopdinhbao.com\n- Địa chỉ: 11 đăng thai thân, Quận 1, TP.HCM');
+            break;
+        }
+      }
+
+      // Show product suggestions panel
+      function showProductSuggestions() {
+        // Clear previous suggestions
+        suggestionsBody.innerHTML = '';
+
+        // Add product suggestions
+        featuredProducts.forEach(product => {
+          const productItem = document.createElement('div');
+          productItem.className = 'suggestion-item';
+          productItem.innerHTML = `
+            <img src="${product.image}" alt="${product.name}" class="suggestion-image">
+            <div class="suggestion-info">
+              <div class="suggestion-name">${product.name}</div>
+              <div class="suggestion-price">${product.price}</div>
+            </div>
+          `;
+
+          // Add click event to suggest the product
+          productItem.addEventListener('click', function() {
+            suggestProduct(product);
+          });
+
+          suggestionsBody.appendChild(productItem);
+        });
+
+        // Show the suggestions panel
+        productSuggestions.style.display = 'flex';
+      }
+
+      // Suggest a product in the chat
+      function suggestProduct(product) {
+        // Hide suggestions panel
+        productSuggestions.style.display = 'none';
+
+        // Add a user message
+        const userMessageDiv = document.createElement('div');
+        userMessageDiv.className = 'message user-message';
+        userMessageDiv.textContent = `Tôi muốn biết thêm về ${product.name}`;
+        chatBody.appendChild(userMessageDiv);
+
+        // Show typing indicator
+        showTypingIndicator();
+
+        // Simulate bot response after a delay
+        setTimeout(function() {
+          // Hide typing indicator
+          hideTypingIndicator();
+
+          // Kiểm tra xem hình ảnh có tồn tại không
+          const img = new Image();
+          img.onload = function() {
+            // Hình ảnh tồn tại, hiển thị sản phẩm bình thường
+            displayProductCard(product);
+          };
+          img.onerror = function() {
+            // Hình ảnh không tồn tại, sử dụng hình ảnh mặc định
+            const backupProduct = {...product};
+            backupProduct.image = '/static/images/product-placeholder.jpg';
+            displayProductCard(backupProduct);
+          };
+          img.src = product.image;
+        }, 1000);
+      }
+
+      function showProductDetails(product) {
+        // Hiển thị thông tin chi tiết sản phẩm trực tiếp trong chat
+        showTypingIndicator();
+
+        setTimeout(function() {
+          hideTypingIndicator();
+
+          // Tạo nội dung chi tiết sản phẩm
+          const detailsHTML = `
+            <div class="product-details">
+              <h5>Thông tin chi tiết: ${product.name}</h5>
+              <p><strong>Giá:</strong> ${product.price}</p>
+              <p><strong>Mô tả:</strong> Sản phẩm chất lượng cao, thiết kế hiện đại và bền bỉ.</p>
+              <p><strong>Thông số kỹ thuật:</strong></p>
+              <ul>
+                <li>Bảo hành: 12 tháng</li>
+                <li>Xuất xứ: Chính hãng</li>
+                <li>Tình trạng: Còn hàng</li>
+              </ul>
+            </div>
+          `;
+
+          // Thêm thông điệp với chi tiết sản phẩm
+          const botMessageDiv = document.createElement('div');
+          botMessageDiv.className = 'message bot-message';
+          botMessageDiv.innerHTML = detailsHTML;
+          chatBody.appendChild(botMessageDiv);
+
+          // Cuộn xuống dưới
+          chatBody.scrollTop = chatBody.scrollHeight;
+        }, 1000);
+      }
+
+      function displayProductCard(product) {
+        // Create product card HTML
+        const productHTML = `
+          <div class="product-card-content">
+            <img src="${product.image}" alt="${product.name}" class="product-card-image">
+            <div class="product-card-info">
+              <div class="product-card-name">${product.name}</div>
+              <div class="product-card-price">${product.price}</div>
+              <button class="product-card-link" onclick="showProductDetails(${JSON.stringify(product)});">Xem chi tiết</button>
+            </div>
+          </div>
+        `;
+
+        // Add bot message with product
+        const botMessageDiv = document.createElement('div');
+        botMessageDiv.className = 'message bot-message';
+        botMessageDiv.innerHTML = `Đây là sản phẩm bạn có thể quan tâm: <div class="product-card">${productHTML}</div>`;
+        chatBody.appendChild(botMessageDiv);
+
+        // Add follow-up message after a short delay
+        setTimeout(function() {
+          addBotMessage(`${product.name} là sản phẩm bán chạy của chúng tôi. Bạn có muốn biết thêm thông tin gì không?`);
+        }, 800);
+
+        // Scroll to bottom
+        chatBody.scrollTop = chatBody.scrollHeight;
+      }
+
+      // Thêm đơn hàng mẫu cho chức năng xem thêm
+      const moreOrders = [
+        { id: 'DH123453', status: 'đã-giao', statusText: 'Đã giao', date: '20/04/2025', total: '1.250.000đ' },
+        { id: 'DH123452', status: 'đã-giao', statusText: 'Đã giao', date: '15/04/2025', total: '950.000đ' },
+        { id: 'DH123451', status: 'đã-hủy', statusText: 'Đã hủy', date: '10/04/2025', total: '2.100.000đ' },
+        { id: 'DH123450', status: 'đã-giao', statusText: 'Đã giao', date: '05/04/2025', total: '1.800.000đ' }
+      ];
+
+      // Hiển thị thêm đơn hàng trong chat
+      function showMoreOrders() {
+        // Hiển thị chỉ báo đang gõ
+        showTypingIndicator();
+
+        setTimeout(function() {
+          hideTypingIndicator();
+
+          // Tạo HTML cho các đơn hàng thêm
+          let ordersHTML = '<div class="orders-list-content"><h6>Lịch sử đơn hàng</h6><div class="orders-table">';
+
+          moreOrders.forEach(order => {
+            ordersHTML += `
+              <div class="order-item">
+                <div><strong>${order.id}</strong> - ${order.date}</div>
+                <div>
+                  <span class="order-status ${order.status}">${order.statusText}</span>
+                  <span class="ms-2">${order.total}</span>
+                </div>
+              </div>
+            `;
+          });
+
+          ordersHTML += '</div></div>';
+
+          // Thêm thông điệp với các đơn hàng thêm
+          const botMessageDiv = document.createElement('div');
+          botMessageDiv.className = 'message bot-message orders-list';
+          botMessageDiv.innerHTML = ordersHTML;
+          chatBody.appendChild(botMessageDiv);
+
+          // Thêm thông báo
+          setTimeout(function() {
+            addBotMessage('Trên đây là tất cả đơn hàng của bạn. Bạn có cần hỗ trợ gì thêm không?');
+          }, 500);
+
+          // Cuộn xuống dưới
+          chatBody.scrollTop = chatBody.scrollHeight;
+        }, 1000);
+      }
+
+      // Show order information
+      function showOrderInfo() {
+        // Check if user is logged in (this would normally check your authentication system)
+        const isLoggedIn = true; // For demo purposes, assume user is logged in
+
+        if (!isLoggedIn) {
+          addBotMessage('Bạn cần đăng nhập để xem thông tin đơn hàng. <a href="/product/login/">Nhấn vào đây để đăng nhập</a>.');
+          return;
+        }
+
+        // Show typing indicator
+        showTypingIndicator();
+
+        // Simulate loading orders
+        setTimeout(function() {
+          hideTypingIndicator();
+
+          // Create orders HTML
+          let ordersHTML = '<div class="orders-list-content"><h6>Các đơn hàng gần đây</h6><div class="orders-table">';
+
+          sampleOrders.forEach(order => {
+            ordersHTML += `
+              <div class="order-item">
+                <div><strong>${order.id}</strong> - ${order.date}</div>
+                <div>
+                  <span class="order-status ${order.status}">${order.statusText}</span>
+                  <span class="ms-2">${order.total}</span>
+                </div>
+              </div>
+            `;
+          });
+
+          ordersHTML += '</div><button class="view-all-orders" onclick="showMoreOrders();">Xem thêm đơn hàng</button></div>';
+
+          // Add bot message with orders
+          const botMessageDiv = document.createElement('div');
+          botMessageDiv.className = 'message bot-message orders-list';
+          botMessageDiv.innerHTML = ordersHTML;
+          chatBody.appendChild(botMessageDiv);
+
+          // Scroll to bottom
+          chatBody.scrollTop = chatBody.scrollHeight;
+        }, 1500);
+      }
+
+      // Intelligent response based on user input
+      function getSmartResponse(userInput) {
+        userInput = userInput.toLowerCase();
+
+        // Check for product search queries
+        if (userInput.includes('tìm') || userInput.includes('kiếm') || userInput.includes('mua')) {
+          // Extract potential product names
+          const productKeywords = ['laptop', 'iphone', 'điện thoại', 'máy tính', 'tai nghe', 'airpods', 'samsung', 'apple', 'xiaomi'];
+
+          for (const keyword of productKeywords) {
+            if (userInput.includes(keyword)) {
+              // Show typing indicator
+              showTypingIndicator();
+
+              setTimeout(() => {
+                hideTypingIndicator();
+                addBotMessage(`Tôi đã tìm thấy một số sản phẩm ${keyword} cho bạn:`);
+                showProductSuggestions();
+              }, 1000);
+
+              return null; // Return null to prevent default response
+            }
+          }
+        }
+
+        // Check for order status queries
+        if (userInput.includes('đơn hàng') || userInput.includes('trạng thái') || userInput.includes('theo dõi')) {
+          showOrderInfo();
+          return null;
+        }
+
+        // Keywords for different response categories
+        const keywords = {
+          greeting: ['xin chào', 'chào', 'hello', 'hi', 'hey'],
+          product: ['sản phẩm', 'hàng hóa', 'mua', 'giá', 'bao nhiêu', 'sale', 'khuyến mãi'],
+          shipping: ['giao hàng', 'vận chuyển', 'ship', 'thời gian', 'phí'],
+          order: ['đơn hàng', 'đặt hàng', 'mua hàng', 'thanh toán', 'hủy đơn'],
+          contact: ['liên hệ', 'hotline', 'số điện thoại', 'email', 'địa chỉ'],
+          thanks: ['cảm ơn', 'thanks', 'cám ơn', 'ok', 'được']
+        };
+
+        // Check which category the user input belongs to
+        for (const [category, words] of Object.entries(keywords)) {
+          if (words.some(word => userInput.includes(word))) {
+            switch(category) {
+              case 'greeting':
+                return 'Xin chào! Rất vui được hỗ trợ bạn hôm nay. Bạn cần tôi giúp gì?';
+              case 'product':
+                setTimeout(() => showProductSuggestions(), 1000);
+                return 'Chúng tôi có nhiều sản phẩm đa dạng với giá cả hợp lý. Dưới đây là một số sản phẩm nổi bật:';
+              case 'shipping':
+                return 'Chúng tôi giao hàng toàn quốc, phí ship từ 20.000đ - 40.000đ tùy khu vực. Thời gian giao hàng từ 1-3 ngày tùy địa điểm.';
+              case 'order':
+                setTimeout(() => showOrderInfo(), 500);
+                return 'Tôi đang kiểm tra thông tin đơn hàng cho bạn...';
+              case 'contact':
+                return 'Bạn có thể liên hệ với chúng tôi qua:\n- Hotline: (028) 3835 4409\n- Email: support@shopdinhbao.com\n- Địa chỉ: 11 đăng thai thân, Quận 1, TP.HCM';
+              case 'thanks':
+                return 'Rất vui được hỗ trợ bạn! Nếu có thắc mắc gì thêm, đừng ngần ngại hỏi nhé.';
+            }
+          }
+        }
+
+        // Default response if no keywords match
+        return 'Cảm ơn bạn đã nhắn tin. Bạn có thể hỏi tôi về sản phẩm, đơn hàng, giao hàng hoặc chính sách của shop.';
+      }
+
+      // Send message function
+      function sendMessage() {
+        const message = chatInput.value.trim();
+        if (message !== '') {
+          // Hide product suggestions if they're open
+          productSuggestions.style.display = 'none';
+
+          // Add user message
+          const userMessageDiv = document.createElement('div');
+          userMessageDiv.className = 'message user-message';
+          userMessageDiv.textContent = message;
+          chatBody.appendChild(userMessageDiv);
+
+          // Clear input
+          chatInput.value = '';
+
+          // Scroll to bottom
+          chatBody.scrollTop = chatBody.scrollHeight;
+
+          // Show typing indicator
+          showTypingIndicator();
+
+          // Simulate bot response after a realistic delay
+          const responseDelay = Math.floor(Math.random() * 800) + 800; // 0.8-1.6 seconds
+
+          setTimeout(function() {
+            // Hide typing indicator
+            hideTypingIndicator();
+
+            // Get intelligent response based on user input
+            const smartResponse = getSmartResponse(message);
+
+            // Only add bot message if there's a response (null means handled by another function)
+            if (smartResponse) {
+              addBotMessage(smartResponse);
+
+              // Occasionally suggest a follow-up question after a delay
+              if (Math.random() > 0.6) {
+                setTimeout(function() {
+                  showTypingIndicator();
+
+                  setTimeout(function() {
+                    hideTypingIndicator();
+                    addBotMessage('Bạn có cần tôi giúp gì thêm không?');
+                  }, 800);
+                }, 1500);
+              }
+            }
+          }, responseDelay);
+        }
+      }
+
+      // Send message on button click
+      chatSend.addEventListener('click', sendMessage);
+
+      // Send message on Enter key
+      chatInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          sendMessage();
+        }
+      });
+
+      // Star rating functionality
+      const stars = document.querySelectorAll('.rating-stars i');
+      if (stars.length > 0) {
+        stars.forEach(star => {
+          star.addEventListener('mouseover', function() {
+            const rating = this.getAttribute('data-rating');
+            highlightStars(rating);
+          });
+
+          star.addEventListener('mouseout', function() {
+            resetStars();
+          });
+
+          star.addEventListener('click', function() {
+            const rating = this.getAttribute('data-rating');
+            setRating(rating);
+          });
+        });
+      }
+
+      function highlightStars(rating) {
+        stars.forEach(star => {
+          const starRating = star.getAttribute('data-rating');
+          if (starRating <= rating) {
+            star.classList.remove('bi-star');
+            star.classList.add('bi-star-fill');
+            star.style.color = '#f6c23e';
+          } else {
+            star.classList.remove('bi-star-fill');
+            star.classList.add('bi-star');
+            star.style.color = '';
+          }
+        });
+      }
+
+      function resetStars() {
+        stars.forEach(star => {
+          if (!star.classList.contains('selected')) {
+            star.classList.remove('bi-star-fill');
+            star.classList.add('bi-star');
+            star.style.color = '';
+          }
+        });
+      }
+
+      function setRating(rating) {
+        stars.forEach(star => {
+          const starRating = star.getAttribute('data-rating');
+          star.classList.remove('selected');
+          if (starRating <= rating) {
+            star.classList.add('selected');
+          }
+        });
+
+        // Cập nhật giá trị của trường ẩn rating
+        const ratingInput = document.getElementById('id_rating');
+        if (ratingInput) {
+          ratingInput.value = rating;
+        }
+      }
+    });
+  </script>
+</body>
+</html>
